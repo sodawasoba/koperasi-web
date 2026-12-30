@@ -1,6 +1,7 @@
 // Notifikasi untuk semua simpan/ubah data; login dan logout dilewati
 function notify(path, method, ok, text) {
   if (method === 'GET' || path === '/login' || path === '/logout') return
+  if (ok && path === '/sales') return // penjualan punya popup sendiri
   window.dispatchEvent(new CustomEvent('toast', { detail: { ok, text } }))
 }
 

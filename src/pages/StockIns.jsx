@@ -57,7 +57,6 @@ export default function StockIns() {
           {message.error}
         </p>
       )}
-      {message.ok && <p role="status">{message.ok}</p>}
 
       <h2>Catat produk masuk</h2>
       <form

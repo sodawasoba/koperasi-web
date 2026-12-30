@@ -20,6 +20,9 @@ export default function Toast() {
     <div className="toast-area" aria-live="polite">
       {toast && (
         <div key={toast.id} className={`toast ${toast.ok ? 'toast-ok' : 'toast-fail'}`}>
+          <i className="toast-icon" aria-hidden="true">
+            {toast.ok ? '✓' : '!'}
+          </i>
           <div>
             <strong>{toast.ok ? 'Berhasil' : 'Gagal'}</strong>
             <span>{toast.text}</span>

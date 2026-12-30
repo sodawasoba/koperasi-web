@@ -26,7 +26,7 @@ export default function ReceiptSettings() {
     e.preventDefault()
     try {
       setForm(await api('/receipt-settings', { method: 'PUT', body: form }))
-      setMessage('Pengaturan disimpan.')
+      setMessage('')
     } catch (err) {
       setMessage(err.message)
     }

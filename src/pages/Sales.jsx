@@ -12,6 +12,7 @@ export default function Sales() {
   const [message, setMessage] = useState('')
   const [paid, setPaid] = useState('')
   const [receiptId, setReceiptId] = useState(null)
+  const [success, setSuccess] = useState(null)
   const [busy, setBusy] = useState(false)
   const [search, setSearch] = useState('')
 
@@ -44,15 +45,16 @@ export default function Sales() {
           items: items.map((p) => ({ product_id: p.id, unit: unitOf(p).name, qty: qty[p.id] })),
         },
       })
-      setMessage(`Penjualan ${sale.invoice_no} disimpan.`)
+      setMessage('')
+      setSuccess({ invoice: sale.invoice_no, change: paid ? paid - total : 0 })
       setQty({})
       setUnit({})
       setMemberId('')
       setPaid('')
       setReceiptId(sale.id)
       await load()
-    } catch (err) {
-      setMessage(err.message)
+    } catch {
+      // pesan gagal sudah ditampilkan oleh notifikasi
     }
     setBusy(false)
   }
@@ -61,6 +63,7 @@ export default function Sales() {
     return (
       <Receipt
         saleId={receiptId}
+        success={success}
         onClose={() => {
           setReceiptId(null)
           setMessage('')

@@ -87,7 +87,6 @@ export default function Users() {
           {message.error}
         </p>
       )}
-      {message.ok && <p role="status">{message.ok}</p>}
 
       <label className="toolbar">
         Cari pengguna

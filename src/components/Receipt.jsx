@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api.js'
 import ReceiptPaper from './ReceiptPaper.jsx'
+import SuccessDialog from './SuccessDialog.jsx'
 
-export default function Receipt({ saleId, onClose }) {
+export default function Receipt({ saleId, success, onClose }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
 
@@ -14,6 +15,7 @@ export default function Receipt({ saleId, onClose }) {
 
   return (
     <div className="receipt-view">
+      {success && <SuccessDialog {...success} ready={!!data} onNew={onClose} />}
       <p role="status">Penjualan sudah disimpan.</p>
       {error && <p className="error">{error}</p>}
       {data && <ReceiptPaper {...data} />}

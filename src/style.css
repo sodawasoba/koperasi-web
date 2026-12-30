@@ -664,3 +664,90 @@ td:last-child:not(:first-child) {
     display: none;
   }
 }
+
+/* Animasi notifikasi */
+.toast {
+  animation: toast-in 0.25s ease-out;
+}
+.toast-icon {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-style: normal;
+  font-weight: 800;
+}
+.success-dialog {
+  width: min(360px, calc(100% - 2rem));
+  border: 0;
+  border-radius: 16px;
+  padding: 1.75rem 1.5rem 1rem;
+  text-align: center;
+  color: var(--ink);
+  background: var(--surface);
+  animation: pop-in 0.25s ease-out;
+}
+.success-dialog::backdrop {
+  background: rgb(16 57 42 / 0.55);
+}
+.success-check {
+  width: 72px;
+  fill: none;
+  stroke: var(--leaf);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.success-check path {
+  stroke-dasharray: 34;
+  animation: draw 0.35s 0.2s ease-out backwards;
+}
+.success-change strong {
+  display: block;
+  font-size: 1.6rem;
+}
+.success-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+}
+.success-dialog .success-close {
+  margin-top: 0.75rem;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  text-decoration: underline;
+  cursor: pointer;
+}
+@keyframes toast-in {
+  from {
+    transform: translateX(110%);
+    opacity: 0;
+  }
+}
+@keyframes pop-in {
+  from {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 34;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .success-dialog,
+  .success-check path {
+    animation: none;
+  }
+}
+@media print {
+  .success-dialog,
+  .success-dialog::backdrop {
+    display: none;
+  }
+}
