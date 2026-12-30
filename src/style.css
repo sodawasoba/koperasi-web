@@ -615,3 +615,52 @@ td:last-child:not(:first-child) {
     min-height: 14rem;
   }
 }
+
+/* Notifikasi berhasil/gagal */
+.toast-area {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  left: 1rem;
+  z-index: 1000;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  width: min(360px, 100%);
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  color: #fff;
+  box-shadow: 0 8px 24px rgb(16 57 42 / 0.25);
+}
+.toast div {
+  flex: 1;
+}
+.toast strong,
+.toast span {
+  display: block;
+}
+.toast button {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font-size: 1.3rem;
+  padding: 0 0.3rem;
+  cursor: pointer;
+}
+.toast-ok {
+  background: #1d6247;
+}
+.toast-fail {
+  background: #a8322a;
+}
+@media print {
+  .toast-area {
+    display: none;
+  }
+}
