@@ -1,0 +1,102 @@
+import { useEffect, useState } from 'react'
+import { api } from './lib/api.js'
+import Dashboard from './pages/Dashboard.jsx'
+import Users from './pages/Users.jsx'
+import Login from './pages/Login.jsx'
+import Members from './pages/Members.jsx'
+import ReceiptSettings from './pages/ReceiptSettings.jsx'
+import Report from './pages/Report.jsx'
+import Sales from './pages/Sales.jsx'
+import Stock from './pages/Stock.jsx'
+import Products from './pages/Products.jsx'
+import Suppliers from './pages/Suppliers.jsx'
+import StockIns from './pages/StockIns.jsx'
+
+const MENU = {
+  manager: [
+    'Dashboard',
+    'Supplier',
+    'Produk masuk',
+    'Data produk',
+    'Anggota',
+    'Penjualan',
+    'Laporan',
+    'Pengaturan struk',
+    'Pengguna',
+  ],
+  kasir: ['Penjualan', 'Stok produk'],
+  kepala_gudang: ['Stok produk', 'Produk masuk', 'Stok opname'],
+}
+
+// Halaman yang sudah dibuat, per role. Menu tanpa halaman menampilkan keterangan "belum dibuat".
+const PAGES = {
+  manager: {
+    Dashboard,
+    Pengguna: Users,
+    Supplier: Suppliers,
+    'Produk masuk': StockIns,
+    'Data produk': Products,
+    Anggota: Members,
+    Penjualan: Sales,
+    Laporan: Report,
+    'Pengaturan struk': ReceiptSettings,
+  },
+  kasir: {
+    Penjualan: Sales,
+    'Stok produk': Stock,
+  },
+}
+
+export default function App() {
+  const [user, setUser] = useState(null)
+  const [checking, setChecking] = useState(() => !!localStorage.getItem('token'))
+  const [page, setPage] = useState('')
+
+  useEffect(() => {
+    if (!checking) return
+    api('/me')
+      .then(setUser)
+      .catch((err) => err.status === 401 && localStorage.removeItem('token'))
+      .finally(() => setChecking(false))
+  }, [])
+
+  async function logout() {
+    await api('/logout', { method: 'POST' }).catch(() => {})
+    localStorage.removeItem('token')
+    setUser(null)
+    setPage('')
+  }
+
+  if (checking) return <p className="status">Memuat…</p>
+  if (!user) return <Login onLogin={setUser} />
+
+  const menu = MENU[user.role] ?? []
+  const active = page || menu[0]
+  const Page = PAGES[user.role]?.[active]
+
+  return (
+    <div className="shell">
+      <nav>
+        <strong>Koperasi Produsen</strong>
+        {menu.map((item) => (
+          <button key={item} aria-current={item === active ? 'page' : undefined} onClick={() => setPage(item)}>
+            {item}
+          </button>
+        ))}
+        <button className="out" onClick={logout}>
+          Keluar
+        </button>
+      </nav>
+      <div className="content">
+        <header>
+          <h1>{active}</h1>
+          <div className="user">
+            {user.name}
+            <small>{user.role.replace('_', ' ')}</small>
+          </div>
+        </header>
+        <main>{Page ? <Page role={user.role} /> : <p>Halo, {user.name}. Halaman ini belum dibuat.</p>}</main>
+      </div>
+    </div>
+  )
+}

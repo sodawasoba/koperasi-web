@@ -1,0 +1,127 @@
+import { useEffect, useState } from 'react'
+import { api } from './api.js'
+import { rupiah, RupiahInput } from './Rupiah.jsx'
+
+const EMPTY = { name: '', nik: '', phone: '', address: '', email: '' }
+const LABELS = { name: 'Nama', nik: 'NIK', phone: 'Telepon', address: 'Alamat', email: 'Email' }
+
+function SaleSplit({ sale, types, onSaved }) {
+  const [amounts, setAmounts] = useState(() => Object.fromEntries(sale.allocations.map((a) => [a.allocation_type_id, Number(a.amount)])))
+  const [error, setError] = useState('')
+  const profit = sale.total - sale.total_cost
+  const rest = profit - types.reduce((s, t) => s + Number(amounts[t.id] || 0), 0)
+
+  async function submit(e) {
+    e.preventDefault()
+    setError('')
+    try {
+      await api(`/sales/${sale.id}/allocations`, { method: 'PUT', body: { allocations: types.map((t) => ({ allocation_type_id: t.id, amount: amounts[t.id] || 0 })) } })
+      await onSaved()
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  return (
+    <form className="card" onSubmit={submit}>
+      <header>
+        <div>
+          <strong>{sale.invoice_no}</strong>
+          <small>{new Date(sale.created_at).toLocaleDateString('id-ID', { dateStyle: 'long' })}</small>
+        </div>
+        <span className={sale.allocations.length ? 'badge done' : 'badge'}>{sale.allocations.length ? 'Sudah dibagi' : 'Belum dibagi'}</span>
+      </header>
+      <dl>
+        <div><dt>Belanja</dt><dd>{rupiah(sale.total)}</dd></div>
+        <div><dt>HPP</dt><dd>{rupiah(sale.total_cost)}</dd></div>
+        <div><dt>Keuntungan</dt><dd>{rupiah(profit)}</dd></div>
+      </dl>
+      <div className="fields">
+        {types.map((t) => (
+          <label key={t.id}>
+            {t.name}
+            <RupiahInput value={amounts[t.id]} onChange={(v) => setAmounts({ ...amounts, [t.id]: v })} />
+          </label>
+        ))}
+      </div>
+      {error && <p className="error" role="alert">{error}</p>}
+      <footer>
+        <span className={rest < 0 ? 'error' : undefined}>Margin: <strong>{rupiah(rest)}</strong></span>
+        <button disabled={rest < 0}>Simpan pembagian</button>
+      </footer>
+    </form>
+  )
+}
+
+export default function Members({ role }) {
+  const [members, setMembers] = useState([])
+  const [form, setForm] = useState(EMPTY)
+  const [selected, setSelected] = useState(null)
+  const [detail, setDetail] = useState(null)
+  const [error, setError] = useState('')
+
+  const load = () => api('/members').then(setMembers).catch((e) => setError(e.message))
+  const open = (m) => {
+    if (m.id !== selected?.id) setDetail(null)
+    setSelected(m)
+    return api(`/members/${m.id}/sales`).then(setDetail).catch((e) => setError(e.message))
+  }
+  useEffect(() => { load() }, [])
+
+  async function submit(e) {
+    e.preventDefault()
+    setError('')
+    try {
+      await api('/members', { body: form })
+      setForm(EMPTY)
+      await load()
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  if (selected) return (
+    <>
+      <button onClick={() => { setSelected(null); setDetail(null) }}>Kembali</button>
+      <h2>{selected.name}</h2>
+      {error && <p className="error">{error}</p>}
+      {!detail && !error && <p>Memuat…</p>}
+      {detail && (
+        <dl className="card stats">
+          <div><dt>Saldo tabungan</dt><dd>{rupiah(detail.savings)}</dd></div>
+          <div><dt>Total belanja</dt><dd>{rupiah(detail.sales.reduce((t, x) => t + Number(x.total), 0))}</dd></div>
+          <div><dt>Jumlah transaksi</dt><dd>{detail.sales.length}</dd></div>
+        </dl>
+      )}
+      {detail && !detail.sales.length && <p>Anggota ini belum pernah belanja.</p>}
+      {detail?.sales.map((s) => <SaleSplit key={s.id} sale={s} types={detail.types} onSaved={() => open(selected)} />)}
+    </>
+  )
+
+  return (
+    <>
+      <form className="product" onSubmit={submit}>
+        {Object.entries(LABELS).map(([key, label]) => (
+          <label key={key}>
+            {label}
+            <input required={key === 'name' || key === 'nik'} value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
+          </label>
+        ))}
+        <button>Tambah anggota</button>
+      </form>
+      {error && <p className="error" role="alert">{error}</p>}
+      <div className="scroll">
+        <table>
+          <tbody>
+            {members.map((m) => (
+              <tr key={m.id}>
+                <td>{m.code}</td><td>{m.name}</td><td>{m.phone}</td>
+                <td>{role === 'manager' && <button onClick={() => open(m)}>Lihat belanja</button>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  )
+}

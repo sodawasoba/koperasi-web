@@ -1,0 +1,78 @@
+import { useEffect, useState } from 'react'
+import { api } from './api.js'
+import { rupiah } from './Rupiah.jsx'
+
+const EMPTY = { name: '', phone: '', address: '' }
+
+export default function Suppliers() {
+  const [suppliers, setSuppliers] = useState([])
+  const [form, setForm] = useState(EMPTY)
+  const [detail, setDetail] = useState(null)
+  const [error, setError] = useState('')
+
+  const fail = (e) => setError(e.message)
+  const load = () => api('/suppliers').then(setSuppliers).catch(fail)
+  useEffect(() => { load() }, [])
+
+  async function save(data) {
+    setError('')
+    try {
+      await api(data.id ? `/suppliers/${data.id}` : '/suppliers', { method: data.id ? 'PUT' : 'POST', body: data })
+      setForm(EMPTY)
+      await load()
+    } catch (e) {
+      fail(e)
+    }
+  }
+
+  const show = (s) => api(`/suppliers/${s.id}`).then((d) => setDetail({ ...d, name: s.name })).catch(fail)
+
+  if (detail) return (
+    <>
+      <button onClick={() => setDetail(null)}>Kembali</button>
+      <h2>{detail.name}</h2>
+      <p>Total pembelian: <strong>{rupiah(detail.total)}</strong></p>
+      {!detail.products.length && <p>Belum ada produk dari supplier ini.</p>}
+      {detail.products.map((p) => (
+        <section key={p.name}>
+          <h3>{p.name}</h3>
+          <p>Dipasok {p.qty} {p.unit}, senilai {rupiah(p.total)}</p>
+          <ul>{p.prices.map((x) => <li key={x.supplier}>{x.supplier}: {rupiah(x.price)} per {p.unit}</li>)}</ul>
+        </section>
+      ))}
+    </>
+  )
+
+  return (
+    <>
+      <form className="product" onSubmit={(e) => { e.preventDefault(); save(form) }}>
+        {[['name', 'Nama supplier'], ['phone', 'Telepon'], ['address', 'Alamat']].map(([key, label]) => (
+          <label key={key}>
+            {label}
+            <input required={key === 'name'} value={form[key] ?? ''} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
+          </label>
+        ))}
+        <button>{form.id ? 'Simpan perubahan' : 'Tambah supplier'}</button>
+        {form.id && <button type="button" onClick={() => setForm(EMPTY)}>Batal</button>}
+      </form>
+      {error && <p className="error" role="alert">{error}</p>}
+      <div className="scroll">
+        <table>
+          <tbody>
+            {suppliers.map((s) => (
+              <tr key={s.id}>
+                <td>{s.name}{!s.is_active && ' (nonaktif)'}</td>
+                <td>{s.phone}</td>
+                <td>
+                  <button onClick={() => show(s)}>Detail</button>{' '}
+                  <button onClick={() => setForm(s)}>Ubah</button>{' '}
+                  <button onClick={() => save({ ...s, is_active: !s.is_active })}>{s.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  )
+}
