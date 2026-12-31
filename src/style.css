@@ -1346,3 +1346,83 @@ nav .nav-toggle {
     display: none;
   }
 }
+
+/* Form produk masuk: isian di kiri, ringkasan di kanan */
+.stock-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  gap: 1rem;
+  align-items: start;
+}
+.stock-sections {
+  display: grid;
+  gap: 1rem;
+}
+.stock-form section,
+.stock-summary {
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.stock-form h3 {
+  margin: 0 0 0.9rem;
+  padding-left: 0.6rem;
+  border-left: 4px solid var(--grain);
+  font-size: 1rem;
+}
+.stock-form .fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.9rem 1rem;
+  align-items: start;
+}
+.stock-form .fields label {
+  align-content: start;
+}
+.stock-form .hint {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.8rem;
+}
+.stock-summary {
+  position: sticky;
+  top: 5rem;
+  display: grid;
+  gap: 0.8rem;
+}
+.stock-summary h3,
+.stock-summary p {
+  margin: 0;
+}
+.stock-total {
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  background: var(--deep);
+  color: #fff;
+}
+.stock-total span,
+.stock-total strong {
+  display: block;
+}
+.stock-total strong {
+  font-size: 1.6rem;
+  overflow-wrap: anywhere;
+}
+.stock-summary .price-check {
+  padding: 0;
+  border: 0;
+}
+@media (max-width: 1100px) {
+  .stock-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stock-summary {
+    position: static;
+  }
+}
+@media (max-width: 760px) {
+  .stock-form .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

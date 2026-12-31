@@ -101,7 +101,7 @@ export default function StockIns({ role }) {
 
       <h2>Catat produk masuk</h2>
       <form
-        className="product"
+        className="stock-form"
         onSubmit={(e) => {
           e.preventDefault()
           if (check?.warnings.length && !window.confirm(`${check.warnings.join('\n')}\n\nTetap simpan?`)) return
@@ -120,6 +120,10 @@ export default function StockIns({ role }) {
           )
         }}
       >
+        <div className="stock-sections">
+          <section>
+            <h3>Informasi pembelian</h3>
+            <div className="fields">
         <label>
           Supplier
           <SearchSelect
@@ -129,6 +133,12 @@ export default function StockIns({ role }) {
             options={data.suppliers.map((s) => ({ id: s.id, label: s.name }))}
           />
         </label>
+        {input(entry, setEntry, 'date', 'Tanggal', { type: 'date' })}
+            </div>
+          </section>
+          <section>
+            <h3>Produk</h3>
+            <div className="fields">
         <label>
           Produk
           <input
@@ -145,11 +155,12 @@ export default function StockIns({ role }) {
           </datalist>
         </label>
         <label>
-          Merk (kosongkan jika tanpa merk)
+          Merk
           <input
             list="daftar-merk"
             autoComplete="off"
             maxLength="100"
+            placeholder="Kosongkan jika tanpa merk"
             value={entry.brand}
             onChange={(e) => setEntry({ ...entry, brand: e.target.value, entry_unit: '', new_sell_price: '' })}
           />
@@ -175,21 +186,33 @@ export default function StockIns({ role }) {
             </select>
           </label>
         )}
+            </div>
+          </section>
+          <section>
+            <h3>Jumlah dan harga</h3>
+            <div className="fields">
         {input(entry, setEntry, 'qty', 'Jumlah', { type: 'number', min: 0.001, step: '0.001' })}
         <label>
-          Harga beli per satuan yang dipilih
+          Harga beli per satuan
           <RupiahInput required value={entry.buy_price} onChange={(v) => setEntry({ ...entry, buy_price: v })} />
         </label>
         {role === 'manager' && (
           <label>
-            Harga jual baru per {target?.unit ?? 'satuan dasar'} (opsional)
+            Harga jual baru per {target?.unit ?? 'satuan dasar'} <small className="hint">Opsional, kosongkan jika tetap</small>
             <RupiahInput value={entry.new_sell_price} onChange={(v) => setEntry({ ...entry, new_sell_price: v })} />
           </label>
         )}
-        {input(entry, setEntry, 'date', 'Tanggal', { type: 'date' })}
-        <p>
-          Total pembelian: <strong>{rupiah(entry.qty * entry.buy_price)}</strong>
-        </p>
+            </div>
+          </section>
+        </div>
+
+        <aside className="stock-summary">
+          <h3>Ringkasan</h3>
+          <div className="stock-total">
+            <span>Total pembelian</span>
+            <strong>{rupiah(entry.qty * entry.buy_price)}</strong>
+          </div>
+          {!check && <p className="hint">Isi nama produk untuk melihat perbandingan harga.</p>}
         {check && (
           <div className="price-check" aria-live="polite">
             <dl>
@@ -233,7 +256,8 @@ export default function StockIns({ role }) {
             ))}
           </div>
         )}
-        <button disabled={busy}>Simpan produk masuk</button>
+          <button disabled={busy}>Simpan produk masuk</button>
+        </aside>
       </form>
 
       <h2>Riwayat produk masuk</h2>
