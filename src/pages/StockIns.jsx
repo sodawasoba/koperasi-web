@@ -172,20 +172,21 @@ export default function StockIns({ role }) {
               ))}
           </datalist>
         </label>
-        {entry.name.trim() && !findProduct(entry.name, entry.brand) && input(entry, setEntry, 'unit', 'Satuan (produk baru)')}
-        {findProduct(entry.name, entry.brand) && (
-          <label>
-            Satuan
-            <select value={entry.entry_unit} onChange={(e) => setEntry({ ...entry, entry_unit: e.target.value })}>
-              <option value="">{findProduct(entry.name, entry.brand).unit}</option>
-              {findProduct(entry.name, entry.brand).units.map((u) => (
-                <option key={u.id} value={u.name}>
-                  {u.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
+              {selected ? (
+                <label>
+                  Satuan
+                  <select value={entry.entry_unit} onChange={(e) => setEntry({ ...entry, entry_unit: e.target.value })}>
+                    <option value="">{selected.unit}</option>
+                    {selected.units.map((u) => (
+                      <option key={u.id} value={u.name}>
+                        {u.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : (
+                input(entry, setEntry, 'unit', 'Satuan', { placeholder: 'Contoh: kg, pcs, dus' })
+              )}
             </div>
           </section>
           <section>
@@ -198,8 +199,8 @@ export default function StockIns({ role }) {
         </label>
         {role === 'manager' && (
           <label>
-            Harga jual baru per {target?.unit ?? 'satuan dasar'} <small className="hint">Opsional, kosongkan jika tetap</small>
-            <RupiahInput value={entry.new_sell_price} onChange={(v) => setEntry({ ...entry, new_sell_price: v })} />
+            Harga jual baru per {target?.unit ?? 'satuan dasar'}
+            <RupiahInput placeholder="Kosongkan jika tetap" value={entry.new_sell_price} onChange={(v) => setEntry({ ...entry, new_sell_price: v })} />
           </label>
         )}
             </div>

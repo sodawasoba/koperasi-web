@@ -1426,3 +1426,15 @@ nav .nav-toggle {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Kolom produk masuk selalu sejajar: tinggi input seragam dan rata bawah */
+.stock-form .fields {
+  align-items: end;
+}
+.stock-form .fields label {
+  align-content: end;
+}
+.stock-form .fields input,
+.stock-form .fields select {
+  height: 2.9rem;
+}
