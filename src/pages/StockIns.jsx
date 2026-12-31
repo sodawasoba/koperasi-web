@@ -1,4 +1,3 @@
-import EmptyState from '../components/EmptyState.jsx'
 import { UNITS, CONVERSIONS } from '../lib/units.js'
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api.js'
@@ -337,7 +336,7 @@ export default function StockIns({ role }) {
 
       <h2>Riwayat produk masuk</h2>
       {!data.stock_ins.length ? (
-        <EmptyState icon="box" title="Belum ada produk masuk" text="Riwayat akan muncul setelah barang pertama dicatat." />
+        <p>Belum ada produk masuk.</p>
       ) : (
         <div className="scroll">
           <table>
