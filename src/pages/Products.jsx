@@ -59,78 +59,79 @@ export default function Products() {
 
   return (
     <>
-      <form className="product" onSubmit={submit}>
-        {field('sku', 'Kode')}
-        {field('name', 'Nama produk')}
-        {field('unit', 'Satuan')}
-        <label>
-          HPP per satuan
-          <RupiahInput
-            required
-            disabled={hasStock}
-            value={form.avg_cost}
-            onChange={(v) => setForm({ ...form, avg_cost: v })}
-          />
-        </label>
-        <label>
-          Harga jual
-          <RupiahInput required value={form.sell_price} onChange={(v) => setForm({ ...form, sell_price: v })} />
-        </label>
-        {form.units.map((u, i) => (
-          <fieldset key={i}>
-            <legend>Satuan lain</legend>
-            <label>
-              Nama satuan
-              <input required value={u.name} onChange={(e) => setUnit(i, { name: e.target.value })} />
-            </label>
-            <label>
-              Isi dalam {form.unit}
-              <input
-                required
-                type="number"
-                min="0.001"
-                step="0.001"
-                value={u.factor}
-                onChange={(e) => setUnit(i, { factor: e.target.value, sell_price: e.target.value * form.sell_price })}
-              />
-            </label>
-            <label>
-              Harga jual
-              <RupiahInput required value={u.sell_price} onChange={(v) => setUnit(i, { sell_price: v })} />
-            </label>
-            <button type="button" onClick={() => setUnits(form.units.filter((_, x) => x !== i))}>
-              Hapus satuan
-            </button>
-            {u.sell_price !== '' && Number(u.sell_price) < form.avg_cost * u.factor && (
-              <p className="error">Harga di bawah HPP ({rupiah(form.avg_cost * u.factor)}).</p>
-            )}
-          </fieldset>
-        ))}
-        <button type="button" onClick={() => setUnits([...form.units, { name: '', factor: '', sell_price: '' }])}>
-          Tambah satuan lain
-        </button>
-        {form.last_buy_price && (
-          <p>
-            Harga beli terakhir: {rupiah(form.last_buy_price)} per {form.unit}
+      {!form.id ? (
+        <p>Produk baru ditambahkan lewat menu Produk masuk. Klik Ubah untuk mengatur harga jual dan satuan.</p>
+      ) : (
+        <form className="product" onSubmit={submit} ref={(el) => el?.scrollIntoView({ block: 'nearest' })}>
+          <h2 className="full">Ubah produk</h2>
+          {field('sku', 'Kode')}
+          {field('name', 'Nama produk')}
+          {field('unit', 'Satuan dasar')}
+          <label>
+            HPP per satuan
+            <RupiahInput
+              required
+              disabled={hasStock}
+              value={form.avg_cost}
+              onChange={(v) => setForm({ ...form, avg_cost: v })}
+            />
+          </label>
+          <label>
+            Harga jual
+            <RupiahInput required value={form.sell_price} onChange={(v) => setForm({ ...form, sell_price: v })} />
+          </label>
+          <p className={preview < 0 ? 'error' : undefined}>
+            Untung per satuan: <strong>{rupiah(preview)}</strong>
+            {form.last_buy_price && <small> · Beli terakhir {rupiah(form.last_buy_price)}</small>}
           </p>
-        )}
-        <p className={preview < 0 ? 'error' : undefined}>
-          Keuntungan per satuan: <strong>{rupiah(preview)}</strong>
-        </p>
-        <button disabled={saving}>{form.id ? 'Simpan perubahan' : 'Tambah produk'}</button>
-        {form.id && (
-          <button type="button" onClick={() => setForm(EMPTY)}>
-            Batal
-          </button>
-        )}
-      </form>
+          {form.units.map((u, i) => (
+            <fieldset key={i} className="full unit-row">
+              <legend>Satuan lain</legend>
+              <label>
+                Nama satuan
+                <input required value={u.name} onChange={(e) => setUnit(i, { name: e.target.value })} />
+              </label>
+              <label>
+                Isi dalam {form.unit}
+                <input
+                  required
+                  type="number"
+                  min="0.001"
+                  step="0.001"
+                  value={u.factor}
+                  onChange={(e) => setUnit(i, { factor: e.target.value, sell_price: e.target.value * form.sell_price })}
+                />
+              </label>
+              <label>
+                Harga jual
+                <RupiahInput required value={u.sell_price} onChange={(v) => setUnit(i, { sell_price: v })} />
+              </label>
+              <button type="button" onClick={() => setUnits(form.units.filter((_, x) => x !== i))}>
+                Hapus satuan
+              </button>
+              {u.sell_price !== '' && Number(u.sell_price) < form.avg_cost * u.factor && (
+                <p className="error full">Harga di bawah HPP ({rupiah(form.avg_cost * u.factor)}).</p>
+              )}
+            </fieldset>
+          ))}
+          <div className="full actions">
+            <button type="button" onClick={() => setUnits([...form.units, { name: '', factor: '', sell_price: '' }])}>
+              Tambah satuan lain
+            </button>
+            <button type="button" onClick={() => setForm(EMPTY)}>
+              Batal
+            </button>
+            <button disabled={saving}>Simpan perubahan</button>
+          </div>
+        </form>
+      )}
       {error && (
         <p className="error" role="alert">
           {error}
         </p>
       )}
       {!products.length ? (
-        <p>Belum ada produk. Isi formulir untuk menambahkan.</p>
+        <p>Belum ada produk. Tambahkan lewat menu Produk masuk.</p>
       ) : (
         <div className="scroll">
           <table>
@@ -159,7 +160,7 @@ export default function Products() {
                     ))}
                   </td>
                   <td>{rupiah(p.avg_cost)}</td>
-                  <td>{rupiah(p.sell_price)}</td>
+                  <td>{Number(p.sell_price) ? rupiah(p.sell_price) : <span className="no-price">Belum diisi</span>}</td>
                   <td>{rupiah(p.stock * p.avg_cost)}</td>
                   <td>{Number(p.sell_price) ? rupiah(p.stock * p.sell_price) : 'Belum ada harga jual'}</td>
                   <td>{Number(p.sell_price) ? rupiah(p.stock * (p.sell_price - p.avg_cost)) : '-'}</td>

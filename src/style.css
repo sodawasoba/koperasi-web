@@ -770,3 +770,23 @@ td:last-child:not(:first-child) {
   margin: 0;
   font-weight: 700;
 }
+
+/* Form produk */
+.product .full {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.product .unit-row {
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  align-items: end;
+}
+.product .actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.no-price {
+  color: #a32018;
+  font-weight: 700;
+}
