@@ -1,3 +1,4 @@
+import EmptyState from '../components/EmptyState.jsx'
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api.js'
 import Debts from '../components/Debts.jsx'
@@ -46,7 +47,7 @@ export default function Dashboard() {
 
       <h2>Penjualan harian</h2>
       {!rows.length ? (
-        <p>Belum ada penjualan bulan ini.</p>
+        <EmptyState icon="cart" title="Belum ada penjualan bulan ini" text="Data akan muncul setelah transaksi pertama disimpan." />
       ) : (
         <div className="scroll">
           <table>
@@ -75,7 +76,7 @@ export default function Dashboard() {
 
       <h2>Stok yang perlu diisi</h2>
       {!low.length ? (
-        <p>Semua produk masih tersedia.</p>
+        <EmptyState icon="check" title="Stok aman" text="Belum ada produk yang perlu diisi ulang." />
       ) : (
         <div className="scroll">
           <table>

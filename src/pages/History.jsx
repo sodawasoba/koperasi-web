@@ -1,3 +1,4 @@
+import EmptyState from '../components/EmptyState.jsx'
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api.js'
 import { rupiah } from '../components/Rupiah.jsx'
@@ -52,7 +53,7 @@ export default function History({ role }) {
       </dl>
 
       {!sales.length ? (
-        <p>Belum ada penjualan hari ini.</p>
+        <EmptyState icon="cart" title="Belum ada penjualan hari ini" text="Transaksi yang disimpan hari ini akan tampil di sini." />
       ) : (
         <div className="scroll">
           <table>

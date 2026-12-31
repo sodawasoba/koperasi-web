@@ -1,3 +1,4 @@
+import EmptyState from '../components/EmptyState.jsx'
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api.js'
 import { rupiah } from '../components/Rupiah.jsx'
@@ -30,7 +31,7 @@ export default function Stock() {
         <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
       </label>
       {!shown.length ? (
-        <p>Tidak ada produk yang tersedia.</p>
+        <EmptyState icon="box" title="Tidak ada produk" text="Belum ada stok, atau pencarian tidak cocok." />
       ) : (
         <div className="scroll">
           <table>

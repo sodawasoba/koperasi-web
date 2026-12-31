@@ -1,3 +1,4 @@
+import EmptyState from '../components/EmptyState.jsx'
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api.js'
 import { rupiah, RupiahInput } from '../components/Rupiah.jsx'
@@ -135,7 +136,7 @@ export default function Products() {
         </p>
       )}
       {!products.length ? (
-        <p>Belum ada produk. Tambahkan lewat menu Produk masuk.</p>
+        <EmptyState icon="box" title="Belum ada produk" text="Tambahkan produk lewat menu Produk masuk." />
       ) : (
         <div className="scroll">
           <table>

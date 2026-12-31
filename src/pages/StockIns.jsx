@@ -1,4 +1,5 @@
-import { UNITS } from '../lib/units.js'
+import EmptyState from '../components/EmptyState.jsx'
+import { UNITS, CONVERSIONS } from '../lib/units.js'
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api.js'
 import SearchSelect from '../components/SearchSelect.jsx'
@@ -45,6 +46,10 @@ const newEntry = () => ({
   qty: '',
   buy_price: '',
   new_sell_price: '',
+  big: false,
+  big_name: 'ton',
+  big_factor: '',
+  big_price: '',
   date: today(),
 })
 
@@ -81,9 +86,15 @@ export default function StockIns({ role }) {
 
   const selected = findProduct(entry.name, entry.brand)
   // Produk baru belum punya riwayat, jadi dibandingkan dengan isian ini saja
+  const useBig = !selected && entry.big
+  const bigFactor = CONVERSIONS[`${entry.big_name}/${entry.unit}`] ?? entry.big_factor
+  const bigUnit = { name: entry.big_name, factor: Number(bigFactor), sell_price: entry.big_price }
   const target =
-    selected ?? (entry.name.trim() ? { unit: entry.unit, units: [], stock: 0, avg_cost: 0, sell_price: 0 } : null)
-  const check = target && checkPrice(target, entry)
+    selected ??
+    (entry.name.trim()
+      ? { unit: entry.unit, units: useBig ? [bigUnit] : [], stock: 0, avg_cost: 0, sell_price: 0 }
+      : null)
+  const check = target && checkPrice(target, useBig ? { ...entry, entry_unit: entry.big_name } : entry)
 
   const input = (state, set, key, label, props) => (
     <label>
@@ -106,10 +117,12 @@ export default function StockIns({ role }) {
         onSubmit={(e) => {
           e.preventDefault()
           if (check?.warnings.length && !window.confirm(`${check.warnings.join('\n')}\n\nTetap simpan?`)) return
+          const { big, big_name, big_factor, big_price, ...fields } = entry
           send(
             '/stock-ins',
             {
-              ...entry,
+              ...fields,
+              big_unit: useBig ? bigUnit : null,
               name: entry.name.trim(),
               brand: entry.brand.trim(),
               entry_unit: entry.entry_unit || null,
@@ -202,6 +215,52 @@ export default function StockIns({ role }) {
                   </select>
                 </label>
               )}
+              {!selected && role === 'manager' && (
+                <label className="big-toggle">
+                  <input type="checkbox" checked={entry.big} onChange={(e) => setEntry({ ...entry, big: e.target.checked })} />
+                  Dibeli dalam satuan besar (misalnya ton), dijual juga per {entry.unit}
+                </label>
+              )}
+              {useBig && (
+                <>
+                  <label>
+                    Satuan pembelian
+                    <select
+                      value={entry.big_name}
+                      onChange={(e) => setEntry({ ...entry, big_name: e.target.value, big_factor: '' })}
+                    >
+                      {Object.values(UNITS)
+                        .flat()
+                        .filter((u) => u !== entry.unit)
+                        .map((u) => (
+                          <option key={u}>{u}</option>
+                        ))}
+                    </select>
+                  </label>
+                  <label>
+                    Isi 1 {entry.big_name} ({entry.unit})
+                    <input
+                      required
+                      type="number"
+                      min="1.001"
+                      step="any"
+                      readOnly={!!CONVERSIONS[`${entry.big_name}/${entry.unit}`]}
+                      value={bigFactor}
+                      onChange={(e) => setEntry({ ...entry, big_factor: e.target.value })}
+                    />
+                  </label>
+                  <label>
+                    Harga jual per {entry.big_name}
+                    <RupiahInput required value={entry.big_price} onChange={(v) => setEntry({ ...entry, big_price: v })} />
+                  </label>
+                  {entry.qty > 0 && bigFactor > 0 && (
+                    <p className="convert">
+                      Stok bertambah {(entry.qty * bigFactor).toLocaleString('id-ID')} {entry.unit}. Jumlah dan harga beli
+                      diisi per {entry.big_name}.
+                    </p>
+                  )}
+                </>
+              )}
             </div>
           </section>
           <section>
@@ -278,7 +337,7 @@ export default function StockIns({ role }) {
 
       <h2>Riwayat produk masuk</h2>
       {!data.stock_ins.length ? (
-        <p>Belum ada produk masuk.</p>
+        <EmptyState icon="box" title="Belum ada produk masuk" text="Riwayat akan muncul setelah barang pertama dicatat." />
       ) : (
         <div className="scroll">
           <table>

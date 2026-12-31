@@ -1,3 +1,4 @@
+import EmptyState from '../components/EmptyState.jsx'
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api.js'
 import { rupiah } from '../components/Rupiah.jsx'
@@ -44,7 +45,7 @@ export default function Suppliers() {
         <p>
           Total pembelian: <strong>{rupiah(detail.total)}</strong>
         </p>
-        {!detail.products.length && <p>Belum ada produk dari supplier ini.</p>}
+        {!detail.products.length && <EmptyState icon="box" title="Belum ada produk" text="Belum ada barang masuk dari supplier ini." />}
         {detail.products.map((p) => (
           <section key={p.name}>
             <h3>{p.name}</h3>

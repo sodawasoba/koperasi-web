@@ -1732,3 +1732,58 @@ select:focus-visible {
 .page-head .back:hover span {
   transform: translateX(-3px);
 }
+
+/* Produk masuk dalam satuan besar */
+.stock-form .fields .big-toggle {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.stock-form .convert {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  background: #eaf3ee;
+}
+
+/* Tampilan saat data belum ada */
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  margin-bottom: 1.25rem;
+  padding: 2rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  text-align: center;
+}
+.empty-state p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.empty-icon {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: 0.4rem;
+  border-radius: 50%;
+  background: #eaf3ee;
+  color: var(--leaf);
+}
+/* Tabel tanpa baris: judul kolom tetap tampil, pesan di tengah */
+.scroll:has(tbody:empty)::after {
+  content: 'Belum ada data untuk ditampilkan';
+  display: block;
+  position: sticky;
+  left: 0;
+  padding: 5.5rem 1rem 2rem;
+  color: var(--muted);
+  text-align: center;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='-12 -12 48 48' fill='none' stroke='%231d6247' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='23' fill='%23eaf3ee' stroke='none'/%3E%3Cpath d='M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8'/%3E%3C/svg%3E")
+    no-repeat center 1.5rem;
+}

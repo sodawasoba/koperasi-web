@@ -1,3 +1,4 @@
+import EmptyState from './EmptyState.jsx'
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api.js'
 import { rupiah, RupiahInput } from './Rupiah.jsx'
@@ -48,7 +49,7 @@ export default function Debts() {
         </p>
       )}
       {!debts.length ? (
-        <p>Tidak ada kekurangan bayar.</p>
+        <EmptyState icon="check" title="Semua sudah lunas" text="Tidak ada kekurangan bayar anggota." />
       ) : (
         <div className="scroll">
           <table>
