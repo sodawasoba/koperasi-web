@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from '../lib/api.js'
+import logo from '../assets/images/logo.png'
 
 // Memakai glob supaya build tetap jalan walau file gambarnya belum ada
 const [loginImage] = Object.values(
@@ -28,8 +29,9 @@ export default function Login({ onLogin }) {
 
   return (
     <div className="login">
-      <aside style={loginImage && { '--login-image': `url("${loginImage}")` }}>
-        <strong>Koperasi Sejahtera</strong>
+      <aside>
+        <img className="login-logo" src={logo} alt="Koperasi Sejahtera" />
+        <div className="login-art">{loginImage && <img src={loginImage} alt="" />}</div>
         <p>Penjualan, stok, dan tabungan anggota dalam satu tempat.</p>
       </aside>
       <main>
