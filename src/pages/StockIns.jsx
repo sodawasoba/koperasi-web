@@ -1,3 +1,4 @@
+import { UNITS } from '../lib/units.js'
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api.js'
 import SearchSelect from '../components/SearchSelect.jsx'
@@ -185,7 +186,21 @@ export default function StockIns({ role }) {
                   </select>
                 </label>
               ) : (
-                input(entry, setEntry, 'unit', 'Satuan', { placeholder: 'Contoh: kg, pcs, dus' })
+                <label>
+                  Satuan
+                  <select required value={entry.unit} onChange={(e) => setEntry({ ...entry, unit: e.target.value })}>
+                    <option value="">Pilih satuan</option>
+                    {Object.entries(UNITS).map(([group, units]) => (
+                      <optgroup key={group} label={group}>
+                        {units.map((u) => (
+                          <option key={u} value={u}>
+                            {u}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
+                  </select>
+                </label>
               )}
             </div>
           </section>
