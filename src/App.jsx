@@ -15,6 +15,7 @@ import Stock from './pages/Stock.jsx'
 import Products from './pages/Products.jsx'
 import Suppliers from './pages/Suppliers.jsx'
 import StockIns from './pages/StockIns.jsx'
+import Branches from './pages/Branches.jsx'
 import logo from './assets/images/logo.png'
 
 const MENU = {
@@ -52,7 +53,12 @@ const PAGES = {
   },
 }
 
+MENU.super_admin = ['Cabang', ...MENU.manager]
+PAGES.super_admin = { Cabang: Branches, ...PAGES.manager }
+
 export default function App() {
+  const [branches, setBranches] = useState([])
+  const [branchId, setBranchId] = useState(() => localStorage.getItem('branchId') || '')
   const [user, setUser] = useState(null)
   const [checking, setChecking] = useState(() => !!localStorage.getItem('token'))
   const [page, setPage] = useState('')
@@ -66,9 +72,29 @@ export default function App() {
       .finally(() => setChecking(false))
   }, [])
 
+  function chooseBranch(id) {
+    id ? localStorage.setItem('branchId', id) : localStorage.removeItem('branchId')
+    setBranchId(String(id))
+  }
+
+  // Daftar cabang untuk super admin; pilihan yang tidak valid diganti cabang pertama
+  async function loadBranches() {
+    const list = await api('/branches').catch(() => [])
+    setBranches(list)
+    const saved = localStorage.getItem('branchId')
+    if (list.length && !list.some((b) => String(b.id) === saved)) chooseBranch(list[0].id)
+  }
+
+  useEffect(() => {
+    if (user?.role === 'super_admin') loadBranches()
+    else if (user) chooseBranch('')
+  }, [user])
+
   async function logout() {
     await api('/logout', { method: 'POST' }).catch(() => {})
     localStorage.removeItem('token')
+    chooseBranch('')
+    setBranches([])
     setUser(null)
     setPage('')
   }
@@ -116,11 +142,35 @@ export default function App() {
         <header>
           <h1>{active}</h1>
           <div className="header-right">
+            {user.role === 'super_admin' && (
+              <select
+                className="branch-select"
+                aria-label="Cabang yang dikelola"
+                value={branchId}
+                onChange={(e) => chooseBranch(e.target.value)}
+              >
+                {branches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                    {b.is_active ? '' : ' (nonaktif)'}
+                  </option>
+                ))}
+              </select>
+            )}
             <Clock />
             <UserMenu user={user} onLogout={logout} />
           </div>
         </header>
-        <main>{Page ? <Page role={user.role} /> : <p>Halo, {user.name}. Halaman ini belum dibuat.</p>}</main>
+        <main>
+          {!Page ? (
+            <p>Halo, {user.name}. Halaman ini belum dibuat.</p>
+          ) : user.role === 'super_admin' && !branchId ? (
+            <p>Memuat cabang…</p>
+          ) : (
+            // key membuat halaman dimuat ulang saat cabang diganti
+            <Page key={branchId} role={user.role} userId={user.id} onBranchesChanged={loadBranches} />
+          )}
+        </main>
         <Footer />
       </div>
     </div>

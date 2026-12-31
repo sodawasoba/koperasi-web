@@ -1137,3 +1137,15 @@ nav .nav-toggle {
     bottom: 1rem;
   }
 }
+
+/* Pilihan cabang di header */
+.branch-select {
+  width: auto;
+  max-width: 12rem;
+  border-radius: 999px;
+}
+@media (max-width: 760px) {
+  .branch-select {
+    max-width: 8rem;
+  }
+}

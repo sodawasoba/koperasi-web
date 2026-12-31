@@ -7,6 +7,7 @@ function notify(path, method, ok, text) {
 
 export async function api(path, { body, method = body ? 'POST' : 'GET' } = {}) {
   const token = localStorage.getItem('token')
+  const branch = localStorage.getItem('branchId') // hanya terisi untuk super admin
   let res
   try {
     res = await fetch(`/api${path}`, {
@@ -15,6 +16,7 @@ export async function api(path, { body, method = body ? 'POST' : 'GET' } = {}) {
         Accept: 'application/json',
         'Content-Type': 'application/json',
         ...(token && { Authorization: `Bearer ${token}` }),
+        ...(branch && { 'X-Branch-Id': branch }),
       },
       body: body && JSON.stringify(body),
     })

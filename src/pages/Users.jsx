@@ -4,7 +4,10 @@ import { api } from '../lib/api.js'
 const EMPTY = { name: '', email: '', password: '', role: 'kasir', is_active: true }
 const ROLES = { manager: 'Manager', kasir: 'Kasir', kepala_gudang: 'Kepala gudang' }
 
-export default function Users() {
+export default function Users({ role, userId }) {
+  const isSuper = role === 'super_admin'
+  // Manager hanya mengatur kasir dan kepala gudang, serta akunnya sendiri
+  const canEdit = (u) => isSuper || u.role !== 'manager' || u.id === userId
   const [users, setUsers] = useState([])
   const [form, setForm] = useState(EMPTY)
   const [search, setSearch] = useState('')
@@ -67,7 +70,9 @@ export default function Users() {
         <label>
           Role
           <select value={form.role} onChange={set('role')}>
-            {Object.entries(ROLES).map(([value, label]) => (
+            {Object.entries(ROLES)
+              .filter(([value]) => isSuper || (form.id === userId ? value === 'manager' : value !== 'manager'))
+              .map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>
@@ -113,6 +118,8 @@ export default function Users() {
                   <span className={u.is_active ? 'badge done' : 'badge'}>{u.is_active ? 'Aktif' : 'Nonaktif'}</span>
                 </td>
                 <td>
+                  {canEdit(u) && (
+                    <>
                   <button onClick={() => setForm({ ...u, is_active: !!u.is_active, password: '' })}>Ubah</button>{' '}
                   <button
                     disabled={busy}
@@ -122,6 +129,8 @@ export default function Users() {
                   >
                     {u.is_active ? 'Nonaktifkan' : 'Aktifkan'}
                   </button>
+                    </>
+                  )}
                 </td>
               </tr>
             ))}
