@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from './lib/api.js'
+import UserMenu from './components/UserMenu.jsx'
 import Clock from './components/Clock.jsx'
 import Footer from './components/Footer.jsx'
 import Dashboard from './pages/Dashboard.jsx'
@@ -93,10 +94,9 @@ export default function App() {
       <div className="content">
         <header>
           <h1>{active}</h1>
-          <Clock />
-          <div className="user">
-            {user.name}
-            <small>{user.role.replace('_', ' ')}</small>
+          <div className="header-right">
+            <Clock />
+            <UserMenu user={user} onLogout={logout} />
           </div>
         </header>
         <main>{Page ? <Page role={user.role} /> : <p>Halo, {user.name}. Halaman ini belum dibuat.</p>}</main>
