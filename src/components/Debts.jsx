@@ -42,6 +42,7 @@ export default function Debts() {
           {late > 0 && ` ${late} sudah jatuh tempo.`}
         </p>
       )}
+      <section className="box">
       <h2>Kekurangan bayar anggota</h2>
       {error && (
         <p className="error" role="alert">
@@ -106,6 +107,7 @@ export default function Debts() {
           </table>
         </div>
       )}
+      </section>
     </>
   )
 }

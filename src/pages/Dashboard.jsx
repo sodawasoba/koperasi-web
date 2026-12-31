@@ -45,6 +45,7 @@ export default function Dashboard() {
 
       <Debts />
 
+      <section className="box">
       <h2>Penjualan harian</h2>
       {!rows.length ? (
         <EmptyState icon="cart" title="Belum ada penjualan bulan ini" text="Data akan muncul setelah transaksi pertama disimpan." />
@@ -73,7 +74,9 @@ export default function Dashboard() {
           </table>
         </div>
       )}
+      </section>
 
+      <section className="box">
       <h2>Stok yang perlu diisi</h2>
       {!low.length ? (
         <EmptyState icon="check" title="Stok aman" text="Belum ada produk yang perlu diisi ulang." />
@@ -99,6 +102,7 @@ export default function Dashboard() {
           </table>
         </div>
       )}
+      </section>
     </>
   )
 }
