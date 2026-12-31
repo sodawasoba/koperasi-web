@@ -106,10 +106,19 @@ export default function App() {
   const active = page || menu[0]
   const Page = PAGES[user.role]?.[active]
 
+  const branchName =
+    user.role === 'super_admin' ? branches.find((b) => String(b.id) === branchId)?.name : user.branch
+
   return (
     <div className="shell">
       <nav>
         <img className="nav-logo" src={logo} alt="Ruang Koperasi" />
+        {branchName && (
+          <div className="nav-branch">
+            <small>Cabang</small>
+            <strong>{branchName}</strong>
+          </div>
+        )}
         <button
           type="button"
           className="nav-toggle"
@@ -140,7 +149,10 @@ export default function App() {
       </nav>
       <div className="content">
         <header>
-          <h1>{active}</h1>
+          <div className="page-title">
+            <h1>{active}</h1>
+            {branchName && <span className="branch-chip">Cabang {branchName}</span>}
+          </div>
           <div className="header-right">
             {user.role === 'super_admin' && (
               <select
