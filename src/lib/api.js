@@ -5,9 +5,18 @@ function notify(path, method, ok, text) {
   window.dispatchEvent(new CustomEvent('toast', { detail: { ok, text } }))
 }
 
+// Jumlah pengambilan data yang sedang berjalan, dipakai oleh animasi loading
+export let pending = 0
+function track(step) {
+  pending += step
+  window.dispatchEvent(new Event('loading'))
+}
+
 export async function api(path, { body, method = body ? 'POST' : 'GET' } = {}) {
   const token = localStorage.getItem('token')
   const branch = localStorage.getItem('branchId') // hanya terisi untuk super admin
+  const reading = method === 'GET'
+  if (reading) track(1)
   let res
   try {
     res = await fetch(`/api${path}`, {
@@ -21,10 +30,12 @@ export async function api(path, { body, method = body ? 'POST' : 'GET' } = {}) {
       body: body && JSON.stringify(body),
     })
   } catch {
+    if (reading) track(-1)
     notify(path, method, false, 'Tidak bisa terhubung ke server.')
     throw new Error('Tidak bisa terhubung ke server.')
   }
   const data = res.status === 204 ? null : await res.json().catch(() => null)
+  if (reading) track(-1)
   if (!res.ok) {
     const message =
       res.status === 429

@@ -3,6 +3,7 @@ import { api } from './lib/api.js'
 import UserMenu from './components/UserMenu.jsx'
 import LogoutIcon from './components/LogoutIcon.jsx'
 import Clock from './components/Clock.jsx'
+import Loader, { PageLoader } from './components/Loader.jsx'
 import Footer from './components/Footer.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import Users from './pages/Users.jsx'
@@ -99,7 +100,7 @@ export default function App() {
     setPage('')
   }
 
-  if (checking) return <p className="status">Memuat…</p>
+  if (checking) return <Loader />
   if (!user) return <Login onLogin={setUser} />
 
   const menu = MENU[user.role] ?? []
@@ -184,6 +185,7 @@ export default function App() {
           )}
         </main>
         <Footer />
+        <PageLoader />
       </div>
     </div>
   )

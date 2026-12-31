@@ -1246,3 +1246,103 @@ nav .nav-toggle {
     animation: none;
   }
 }
+
+/* Animasi loading di tengah layar */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: grid;
+  place-items: center;
+  background: rgb(238 242 239 / 0.75);
+  backdrop-filter: blur(2px);
+  /* muncul setelah jeda singkat supaya tidak berkedip saat data cepat */
+  animation: loader-in 0.2s 0.15s both;
+}
+.loader-card {
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+  padding: 1.75rem 2.25rem;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 16px 40px rgb(16 57 42 / 0.18);
+}
+.loader-card p {
+  margin: 0;
+  font-weight: 700;
+  color: var(--deep);
+}
+.loader-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+}
+.loader-ring i {
+  position: absolute;
+  inset: 0;
+  border: 5px solid transparent;
+  border-top-color: var(--leaf);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+.loader-ring i + i {
+  inset: 10px;
+  border-top-color: var(--grain);
+  animation-duration: 0.7s;
+  animation-direction: reverse;
+}
+.loader-ring span {
+  font-weight: 800;
+  color: var(--deep);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.loader-card b {
+  animation: blink 1.2s infinite both;
+}
+.loader-card b:nth-of-type(2) {
+  animation-delay: 0.2s;
+}
+.loader-card b:nth-of-type(3) {
+  animation-delay: 0.4s;
+}
+@keyframes loader-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pulse {
+  50% {
+    transform: scale(1.2);
+  }
+}
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader-ring span,
+  .loader-card b {
+    animation: none;
+  }
+  .loader-ring i {
+    animation-duration: 2.5s;
+  }
+}
+@media print {
+  .loader {
+    display: none;
+  }
+}
