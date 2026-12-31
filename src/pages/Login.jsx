@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { api } from '../lib/api.js'
-import logo from '../assets/images/logo.png'
+import logo from '../assets/images/logo-dark.png'
 
 // Memakai glob supaya build tetap jalan walau file gambarnya belum ada
 const [loginImage] = Object.values(
@@ -30,12 +30,12 @@ export default function Login({ onLogin }) {
   return (
     <div className="login">
       <aside>
-        <img className="login-logo" src={logo} alt="Koperasi Sejahtera" />
         <div className="login-art">{loginImage && <img src={loginImage} alt="" />}</div>
         <p>Penjualan, stok, dan tabungan anggota dalam satu tempat.</p>
       </aside>
       <main>
         <form onSubmit={submit}>
+          <img className="login-logo" src={logo} alt="Koperasi Sejahtera" />
           <h1>Masuk</h1>
           <p>Gunakan akun yang diberikan pengurus.</p>
           <label>
