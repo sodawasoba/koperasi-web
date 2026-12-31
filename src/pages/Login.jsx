@@ -35,7 +35,7 @@ export default function Login({ onLogin }) {
       </aside>
       <main>
         <form onSubmit={submit}>
-          <img className="login-logo" src={logo} alt="Koperasi Sejahtera" />
+          <img className="login-logo" src={logo} alt="Ruang Koperasi" />
           <h1>Masuk</h1>
           <p>Gunakan akun yang diberikan pengurus.</p>
           <label>

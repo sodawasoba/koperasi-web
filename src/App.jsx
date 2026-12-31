@@ -78,7 +78,7 @@ export default function App() {
   return (
     <div className="shell">
       <nav>
-        <img className="nav-logo" src={logo} alt="Koperasi Sejahtera" />
+        <img className="nav-logo" src={logo} alt="Ruang Koperasi" />
         {menu.map((item) => (
           <button key={item} aria-current={item === active ? 'page' : undefined} onClick={() => setPage(item)}>
             {item}
