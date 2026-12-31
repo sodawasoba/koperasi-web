@@ -1025,3 +1025,115 @@ nav .out:hover {
 .user-dropdown .danger {
   justify-content: flex-start;
 }
+
+/* ===== Responsif: desktop (>1100px), tablet (761-1100px), HP (<=760px) ===== */
+.nav-items {
+  display: contents;
+}
+nav .nav-toggle {
+  display: none;
+}
+.shell .content,
+.shell main {
+  min-width: 0;
+}
+.scroll {
+  overflow-x: auto;
+}
+
+/* Tablet */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .shell {
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+  }
+  .shell main,
+  .content > header {
+    padding-inline: 1rem;
+  }
+  .header-right .clock {
+    font-size: 0.75rem;
+  }
+  .user-text {
+    display: none;
+  }
+  .login {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* HP */
+@media (max-width: 760px) {
+  nav {
+    justify-content: space-between;
+    overflow: visible;
+    padding: 0.5rem 1rem;
+    z-index: 30;
+  }
+  nav .nav-toggle {
+    display: block;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    text-align: center;
+    font-size: 1.4rem;
+  }
+  .nav-items {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: calc(100vh - 3.75rem);
+    overflow-y: auto;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.75rem 1rem 1rem;
+    background: var(--deep);
+    box-shadow: 0 12px 24px rgb(0 0 0 / 0.25);
+  }
+  .nav-items.open {
+    display: flex;
+  }
+  nav .nav-items button {
+    min-height: 2.75rem;
+  }
+  nav .out {
+    margin-top: 0.5rem;
+  }
+  input,
+  select,
+  textarea {
+    font-size: 16px; /* mencegah iPhone memperbesar layar saat input disentuh */
+  }
+  button {
+    min-height: 2.75rem;
+  }
+  .product,
+  .product > fieldset,
+  .product .unit-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .product > button,
+  .product .actions button {
+    width: 100%;
+  }
+  .sales > label {
+    max-width: none;
+  }
+  .toolbar {
+    max-width: none;
+  }
+  th,
+  td {
+    white-space: nowrap;
+  }
+  .sales td input {
+    min-width: 5rem;
+  }
+  .content > header h1 {
+    font-size: 1.15rem;
+  }
+  .toast-area {
+    top: auto;
+    bottom: 1rem;
+  }
+}

@@ -56,6 +56,7 @@ export default function App() {
   const [user, setUser] = useState(null)
   const [checking, setChecking] = useState(() => !!localStorage.getItem('token'))
   const [page, setPage] = useState('')
+  const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
     if (!checking) return
@@ -83,15 +84,33 @@ export default function App() {
     <div className="shell">
       <nav>
         <img className="nav-logo" src={logo} alt="Ruang Koperasi" />
-        {menu.map((item) => (
-          <button key={item} aria-current={item === active ? 'page' : undefined} onClick={() => setPage(item)}>
-            {item}
-          </button>
-        ))}
-        <button className="out" onClick={logout}>
-          <LogoutIcon />
-          Keluar
+        <button
+          type="button"
+          className="nav-toggle"
+          aria-label="Menu"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          {menuOpen ? '✕' : '☰'}
         </button>
+        <div className={menuOpen ? 'nav-items open' : 'nav-items'}>
+          {menu.map((item) => (
+            <button
+              key={item}
+              aria-current={item === active ? 'page' : undefined}
+              onClick={() => {
+                setPage(item)
+                setMenuOpen(false)
+              }}
+            >
+              {item}
+            </button>
+          ))}
+          <button className="out" onClick={logout}>
+            <LogoutIcon />
+            Keluar
+          </button>
+        </div>
       </nav>
       <div className="content">
         <header>
