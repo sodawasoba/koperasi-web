@@ -30,8 +30,8 @@ export default function Login({ onLogin }) {
   return (
     <div className="login">
       <aside>
-        <div className="login-art">{loginImage && <img src={loginImage} alt="" />}</div>
         <p>Penjualan, stok, dan tabungan anggota dalam satu tempat.</p>
+        <div className="login-art">{loginImage && <img src={loginImage} alt="" />}</div>
       </aside>
       <main>
         <form onSubmit={submit}>
