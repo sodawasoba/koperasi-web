@@ -1,3 +1,4 @@
+import { PAPERS } from '../lib/paper.js'
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api.js'
 import ReceiptPaper from '../components/ReceiptPaper.jsx'
@@ -48,8 +49,11 @@ export default function ReceiptSettings() {
       <label>
         Lebar kertas
         <select value={form.paper_width} onChange={(e) => setForm({ ...form, paper_width: Number(e.target.value) })}>
-          <option value="58">58 mm</option>
-          <option value="80">80 mm</option>
+          {Object.entries(PAPERS).map(([mm, paper]) => (
+            <option key={mm} value={mm}>
+              {paper.label}
+            </option>
+          ))}
         </select>
       </label>
       <ReceiptPaper settings={form} sale={SAMPLE} />

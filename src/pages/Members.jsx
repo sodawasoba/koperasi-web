@@ -11,6 +11,8 @@ function SaleSplit({ sale, types, onSaved }) {
   )
   const [error, setError] = useState('')
   const profit = sale.total - sale.total_cost
+  const debt = sale.total - sale.paid
+  const unpaid = debt > 0
   const rest = profit - types.reduce((s, t) => s + Number(amounts[t.id] || 0), 0)
 
   async function submit(e) {
@@ -35,8 +37,8 @@ function SaleSplit({ sale, types, onSaved }) {
           <strong>{sale.invoice_no}</strong>
           <small>{new Date(sale.created_at).toLocaleDateString('id-ID', { dateStyle: 'long' })}</small>
         </div>
-        <span className={sale.allocations.length ? 'badge done' : 'badge'}>
-          {sale.allocations.length ? 'Sudah dibagi' : 'Belum dibagi'}
+        <span className={unpaid ? 'badge debt' : sale.allocations.length ? 'badge done' : 'badge'}>
+          {unpaid ? 'Belum lunas' : sale.allocations.length ? 'Sudah dibagi' : 'Belum dibagi'}
         </span>
       </header>
       <dl>
@@ -53,6 +55,22 @@ function SaleSplit({ sale, types, onSaved }) {
           <dd>{rupiah(profit)}</dd>
         </div>
       </dl>
+      {unpaid ? (
+        <div className="debt-note">
+          <p>
+            Dibayar <strong>{rupiah(sale.paid)}</strong>, sisa utang <strong>{rupiah(debt)}</strong>
+            {sale.due_date && ` (janji lunas ${new Date(sale.due_date).toLocaleDateString('id-ID')})`}.
+          </p>
+          <p>
+            Margin saat ini (uang masuk dikurangi HPP):{' '}
+            <strong className={sale.paid < sale.total_cost ? 'error' : undefined}>
+              {rupiah(sale.paid - sale.total_cost)}
+            </strong>
+          </p>
+          <p>Keuntungan baru bisa dibagi setelah utang lunas.</p>
+        </div>
+      ) : (
+        <>
       <div className="fields">
         {types.map((t) => (
           <label key={t.id}>
@@ -72,6 +90,8 @@ function SaleSplit({ sale, types, onSaved }) {
         </span>
         <button disabled={rest < 0}>Simpan pembagian</button>
       </footer>
+        </>
+      )}
     </form>
   )
 }
@@ -186,7 +206,9 @@ export default function Members({ role }) {
             {members.map((m) => (
               <tr key={m.id}>
                 <td>{m.code}</td>
-                <td>{m.name}</td>
+                <td>
+                  {m.name} {Number(m.debt) > 0 && <span className="badge debt">Utang {rupiah(m.debt)}</span>}
+                </td>
                 <td>{m.phone}</td>
                 <td>{role === 'manager' && <button onClick={() => open(m)}>Lihat belanja</button>}</td>
               </tr>

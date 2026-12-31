@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api.js'
+import Debts from '../components/Debts.jsx'
 import { rupiah } from '../components/Rupiah.jsx'
 
 export default function Dashboard() {
@@ -40,6 +41,8 @@ export default function Dashboard() {
           </div>
         ))}
       </dl>
+
+      <Debts />
 
       <h2>Penjualan harian</h2>
       {!rows.length ? (

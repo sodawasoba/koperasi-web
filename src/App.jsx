@@ -16,6 +16,7 @@ import Stock from './pages/Stock.jsx'
 import Products from './pages/Products.jsx'
 import Suppliers from './pages/Suppliers.jsx'
 import StockIns from './pages/StockIns.jsx'
+import History from './pages/History.jsx'
 import Branches from './pages/Branches.jsx'
 import Managers from './pages/Managers.jsx'
 import logo from './assets/images/logo.png'
@@ -53,6 +54,12 @@ const PAGES = {
     Penjualan: Sales,
     'Stok produk': Stock,
   },
+}
+
+// Riwayat tampil tepat setelah Penjualan
+for (const role of ['manager', 'kasir']) {
+  MENU[role].splice(MENU[role].indexOf('Penjualan') + 1, 0, 'Riwayat hari ini')
+  PAGES[role]['Riwayat hari ini'] = History
 }
 
 MENU.super_admin = ['Koperasi & Cabang', 'Akun Manager']

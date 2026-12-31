@@ -11,6 +11,8 @@ export default function Sales() {
   const [unit, setUnit] = useState({})
   const [message, setMessage] = useState('')
   const [paid, setPaid] = useState('')
+  const [credit, setCredit] = useState(false)
+  const [dueDate, setDueDate] = useState('')
   const [receiptId, setReceiptId] = useState(null)
   const [success, setSuccess] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -43,6 +45,10 @@ export default function Sales() {
     return group.filter((p) => filled(p) || p === current).map((p) => ({ ...p, choices: filled(p) ? [] : open }))
   })
 
+  const member = data.members.find((m) => String(m.id) === String(memberId))
+  // Uang bayar kosong berarti pas, kecuali saat bayar sebagian
+  const invalidPaid = credit ? paid === '' || paid >= total : paid !== '' && paid < total
+
   async function submit(e) {
     e.preventDefault()
     setBusy(true)
@@ -50,16 +56,20 @@ export default function Sales() {
       const sale = await api('/sales', {
         body: {
           member_id: memberId,
-          paid: paid || null,
+          paid: paid === '' ? null : paid,
+          credit,
+          due_date: credit ? dueDate || null : null,
           items: items.map((p) => ({ product_id: p.id, unit: unitOf(p).name, qty: qty[p.id] })),
         },
       })
       setMessage('')
-      setSuccess({ invoice: sale.invoice_no, change: paid ? paid - total : 0 })
+      setSuccess({ invoice: sale.invoice_no, change: paid && !credit ? paid - total : 0 })
       setQty({})
       setUnit({})
       setMemberId('')
       setPaid('')
+      setCredit(false)
+      setDueDate('')
       setReceiptId(sale.id)
       await load()
     } catch {
@@ -92,7 +102,7 @@ export default function Sales() {
           placeholder="Cari nama atau kode anggota"
           value={memberId}
           onChange={setMemberId}
-          options={data.members.map((m) => ({ id: m.id, label: `${m.code} ${m.name}` }))}
+          options={data.members.map((m) => ({ id: m.id, label: `${m.code} ${m.name}${Number(m.debt) ? ' (ada utang)' : ''}` }))}
         />
       </label>
       <label>
@@ -106,6 +116,11 @@ export default function Sales() {
         />
       </label>
         </div>
+        {Number(member?.debt) > 0 && (
+          <p className="debt-note" role="status">
+            {member.name} masih punya kekurangan bayar {rupiah(member.debt)}.
+          </p>
+        )}
       </section>
       <div className="scroll">
         <table>
@@ -183,16 +198,62 @@ export default function Sales() {
           </tfoot>
         </table>
       </div>
-      <label>
-        Uang bayar (kosongkan jika pas)
-        <RupiahInput value={paid} onChange={setPaid} />
-      </label>
-      {paid && (
-        <p className={paid < total ? 'error' : undefined}>
-          Kembalian: <strong>{rupiah(paid - total)}</strong>
-        </p>
-      )}
-      <button disabled={busy || !items.length || (paid && paid < total)}>Simpan penjualan</button>
+      <section className="form-section payment">
+        <div className="payment-input">
+          <h3 className="form-title">Pembayaran</h3>
+          <div className="segmented" role="group" aria-label="Jenis pembayaran">
+            {[
+              [false, 'Lunas'],
+              [true, 'Bayar sebagian'],
+            ].map(([value, label]) => (
+              <button key={label} type="button" aria-pressed={credit === value} onClick={() => setCredit(value)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="fields">
+            <label>
+              {credit ? 'Uang dibayar sekarang' : 'Uang diterima'}
+              <RupiahInput
+                value={paid}
+                onChange={setPaid}
+                required={credit}
+                placeholder={credit ? 'Masukkan jumlah' : 'Kosongkan jika uang pas'}
+              />
+            </label>
+            {credit && (
+              <label>
+                Janji lunas (opsional)
+                <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+              </label>
+            )}
+          </div>
+          {credit && <p className="hint">Sisanya dicatat sebagai utang anggota.</p>}
+        </div>
+
+        <div className="payment-summary">
+          <dl aria-live="polite">
+            <div>
+              <dt>Total belanja</dt>
+              <dd>{rupiah(total)}</dd>
+            </div>
+            <div>
+              <dt>Dibayar</dt>
+              <dd>{rupiah(paid === '' ? (credit ? 0 : total) : paid)}</dd>
+            </div>
+            <div className={credit ? 'result debt' : 'result'}>
+              <dt>{credit ? 'Sisa utang' : 'Kembalian'}</dt>
+              <dd>{rupiah(Math.max(0, credit ? total - paid : (paid === '' ? total : paid) - total))}</dd>
+            </div>
+          </dl>
+          {items.length > 0 && invalidPaid && (
+            <p className="error" role="alert">
+              {credit ? 'Isi jumlah yang lebih kecil dari total belanja.' : 'Uang diterima kurang dari total.'}
+            </p>
+          )}
+          <button disabled={busy || !items.length || invalidPaid}>Simpan penjualan</button>
+        </div>
+      </section>
     </form>
   )
 }
