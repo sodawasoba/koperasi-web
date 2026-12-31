@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../lib/api.js'
 import Modal from './Modal.jsx'
+import LogoutIcon from './LogoutIcon.jsx'
 
-const EMPTY = { current_password: '', password: '', password_confirmation: '' }
+const EMPTY = { password: '', password_confirmation: '' }
 const LABELS = {
-  current_password: 'Password lama',
   password: 'Password baru (minimal 8 karakter)',
   password_confirmation: 'Ulangi password baru',
 }
@@ -73,6 +73,7 @@ export default function UserMenu({ user, onLogout }) {
             Ganti password
           </button>
           <button type="button" className="danger" onClick={onLogout}>
+            <LogoutIcon />
             Keluar
           </button>
         </div>
@@ -98,8 +99,8 @@ export default function UserMenu({ user, onLogout }) {
                 <input
                   type="password"
                   required
-                  minLength={key === 'current_password' ? undefined : 8}
-                  autoComplete={key === 'current_password' ? 'current-password' : 'new-password'}
+                  minLength={8}
+                  autoComplete="new-password"
                   value={form[key]}
                   onChange={(e) => setForm({ ...form, [key]: e.target.value })}
                 />

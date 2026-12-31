@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from './lib/api.js'
 import UserMenu from './components/UserMenu.jsx'
+import LogoutIcon from './components/LogoutIcon.jsx'
 import Clock from './components/Clock.jsx'
 import Footer from './components/Footer.jsx'
 import Dashboard from './pages/Dashboard.jsx'
@@ -88,6 +89,7 @@ export default function App() {
           </button>
         ))}
         <button className="out" onClick={logout}>
+          <LogoutIcon />
           Keluar
         </button>
       </nav>

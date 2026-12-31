@@ -1004,3 +1004,24 @@ td:last-child:not(:first-child) {
     display: none;
   }
 }
+
+/* Tombol keluar merah dengan ikon */
+nav .out,
+.user-dropdown .danger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+nav .out {
+  background: #c0392b;
+  border-color: #c0392b;
+  color: #fff;
+  font-weight: 700;
+}
+nav .out:hover {
+  background: #a32018;
+}
+.user-dropdown .danger {
+  justify-content: flex-start;
+}
