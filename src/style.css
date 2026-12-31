@@ -1495,3 +1495,51 @@ select:focus-visible {
     color: var(--muted);
   }
 }
+
+/* ===== Semua form input mengikuti gaya form produk masuk ===== */
+.form-section {
+  padding: 1.1rem 1.25rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.form-title {
+  grid-column: 1 / -1;
+  margin: 0 0 0.25rem;
+  padding-left: 0.6rem;
+  border-left: 4px solid var(--grain);
+  font-size: 1rem;
+}
+.form-section .fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.9rem 1rem;
+  align-items: end;
+  margin-top: 0.9rem;
+}
+.sales .form-section label {
+  max-width: none;
+}
+.product {
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.9rem 1rem;
+  padding: 1.1rem 1.25rem;
+}
+.product > button {
+  height: 2.9rem;
+}
+.product button[type='button'] {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.card .form-title {
+  margin-bottom: 0.5rem;
+}
+@media (max-width: 760px) {
+  .product,
+  .form-section .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

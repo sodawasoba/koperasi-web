@@ -48,6 +48,7 @@ export default function Users({ role, userId }) {
           save(form, form.id ? 'Perubahan akun disimpan.' : 'Akun dibuat.')
         }}
       >
+        <h3 className="form-title">{form.id ? 'Ubah akun' : 'Tambah akun'}</h3>
         <label>
           Nama
           <input required value={form.name} onChange={set('name')} />

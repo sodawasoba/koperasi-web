@@ -29,6 +29,7 @@ function SaleSplit({ sale, types, onSaved }) {
 
   return (
     <form className="card" onSubmit={submit}>
+      <h3 className="form-title">Pembagian keuntungan</h3>
       <header>
         <div>
           <strong>{sale.invoice_no}</strong>
@@ -153,6 +154,7 @@ export default function Members({ role }) {
   return (
     <>
       <form className="product" onSubmit={submit}>
+        <h3 className="form-title">Data anggota</h3>
         {Object.entries(LABELS).map(([key, label]) => (
           <label key={key}>
             {label}

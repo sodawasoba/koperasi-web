@@ -57,6 +57,7 @@ export default function Branches() {
   return (
     <>
       <form className="product" onSubmit={submit}>
+        <h3 className="form-title">{form.id ? 'Ubah cabang' : 'Tambah cabang'}</h3>
         {field('cooperative', 'Nama koperasi', { required: true, list: 'daftar-koperasi', autoComplete: 'off' })}
         <datalist id="daftar-koperasi">
           {cooperatives.map((name) => (

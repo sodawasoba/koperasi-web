@@ -72,6 +72,7 @@ export default function Suppliers() {
           save(form)
         }}
       >
+        <h3 className="form-title">Data supplier</h3>
         {[
           ['name', 'Nama supplier'],
           ['phone', 'Telepon'],

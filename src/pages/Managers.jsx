@@ -53,6 +53,7 @@ export default function Managers() {
   return (
     <>
       <form className="product" onSubmit={submit}>
+        <h3 className="form-title">{form.id ? 'Ubah akun manager' : 'Tambah akun manager'}</h3>
         {field('name', 'Nama', { required: true })}
         {field('email', 'Email', { required: true, type: 'email' })}
         {field('password', form.id ? 'Password baru (opsional)' : 'Password', {

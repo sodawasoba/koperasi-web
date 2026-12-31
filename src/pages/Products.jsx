@@ -63,7 +63,7 @@ export default function Products() {
         <p>Produk baru ditambahkan lewat menu Produk masuk. Klik Ubah untuk mengatur harga jual dan satuan.</p>
       ) : (
         <form className="product" onSubmit={submit} ref={(el) => el?.scrollIntoView({ block: 'nearest' })}>
-          <h2 className="full">Ubah produk</h2>
+          <h3 className="form-title">Ubah produk</h3>
           {field('sku', 'Kode')}
           {field('name', 'Nama produk')}
           <label>

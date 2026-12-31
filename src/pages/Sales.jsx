@@ -83,6 +83,9 @@ export default function Sales() {
   return (
     <form className="sales" onSubmit={submit}>
       {message && <p role="status">{message}</p>}
+      <section className="form-section">
+        <h3 className="form-title">Data penjualan</h3>
+        <div className="fields">
       <label>
         Anggota
         <SearchSelect
@@ -102,6 +105,8 @@ export default function Sales() {
           onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
         />
       </label>
+        </div>
+      </section>
       <div className="scroll">
         <table>
           <thead>

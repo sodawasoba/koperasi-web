@@ -36,6 +36,7 @@ export default function ReceiptSettings() {
 
   return (
     <form className="card" onSubmit={submit}>
+      <h3 className="form-title">Pengaturan struk</h3>
       <label>
         Header
         <textarea rows="4" value={form.header} onChange={(e) => setForm({ ...form, header: e.target.value })} />
