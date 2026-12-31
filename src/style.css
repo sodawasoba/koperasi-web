@@ -1811,3 +1811,29 @@ select:focus-visible {
   border-style: dashed;
   background: #f7f9f8;
 }
+
+/* Checkbox satuan besar: ukurannya tetap kecil, tidak mengikuti gaya kolom input */
+.stock-form .fields .big-toggle {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f7f9f8;
+  cursor: pointer;
+}
+.stock-form .fields .big-toggle input[type='checkbox'] {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--leaf);
+}
+.stock-form .fields .big-toggle:has(input:checked) {
+  border-color: var(--leaf);
+  background: #eaf3ee;
+}
