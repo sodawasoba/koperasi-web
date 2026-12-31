@@ -13,7 +13,8 @@ function checkPrice(product, entry) {
   const qty = Number(entry.qty)
   const price = Number(entry.buy_price)
   const last = Number(product.last_buy_price)
-  const sell = Number(product.sell_price)
+  const current = Number(product.sell_price)
+  const sell = Number(entry.new_sell_price) || current
   const ready = qty > 0 && price > 0
   const newCost = ready ? (stock * Number(product.avg_cost) + qty * price) / (stock + qty * factor) : null
   const diff = price > 0 && last > 0 ? (price / factor / last - 1) * 100 : null
@@ -31,7 +32,7 @@ function checkPrice(product, entry) {
     }
   }
 
-  return { stock, last, sell, newCost, diff, warnings }
+  return { stock, last, current, sell, newCost, diff, warnings }
 }
 
 const newEntry = () => ({
@@ -41,10 +42,11 @@ const newEntry = () => ({
   entry_unit: '',
   qty: '',
   buy_price: '',
+  new_sell_price: '',
   date: today(),
 })
 
-export default function StockIns() {
+export default function StockIns({ role }) {
   const [data, setData] = useState({ suppliers: [], products: [], stock_ins: [] })
   const [entry, setEntry] = useState(newEntry)
   const [message, setMessage] = useState({})
@@ -74,7 +76,10 @@ export default function StockIns() {
   const findProduct = (name) => data.products.find((p) => p.name.toLowerCase() === name.trim().toLowerCase())
 
   const selected = findProduct(entry.name)
-  const check = selected && checkPrice(selected, entry)
+  // Produk baru belum punya riwayat, jadi dibandingkan dengan isian ini saja
+  const target =
+    selected ?? (entry.name.trim() ? { unit: entry.unit, units: [], stock: 0, avg_cost: 0, sell_price: 0 } : null)
+  const check = target && checkPrice(target, entry)
 
   const input = (state, set, key, label, props) => (
     <label>
@@ -103,6 +108,7 @@ export default function StockIns() {
               ...entry,
               name: entry.name.trim(),
               entry_unit: entry.entry_unit || null,
+              new_sell_price: entry.new_sell_price || null,
               product_id: findProduct(entry.name)?.id ?? null,
             },
             () => setEntry(newEntry()),
@@ -126,7 +132,7 @@ export default function StockIns() {
             list="daftar-produk"
             autoComplete="off"
             value={entry.name}
-            onChange={(e) => setEntry({ ...entry, name: e.target.value, entry_unit: '' })}
+            onChange={(e) => setEntry({ ...entry, name: e.target.value, entry_unit: '', new_sell_price: '' })}
           />
           <datalist id="daftar-produk">
             {data.products.map((p) => (
@@ -153,6 +159,12 @@ export default function StockIns() {
           Harga beli per satuan yang dipilih
           <RupiahInput required value={entry.buy_price} onChange={(v) => setEntry({ ...entry, buy_price: v })} />
         </label>
+        {role === 'manager' && (
+          <label>
+            Harga jual baru per {target?.unit ?? 'satuan dasar'} (opsional)
+            <RupiahInput value={entry.new_sell_price} onChange={(v) => setEntry({ ...entry, new_sell_price: v })} />
+          </label>
+        )}
         {input(entry, setEntry, 'date', 'Tanggal', { type: 'date' })}
         <p>
           Total pembelian: <strong>{rupiah(entry.qty * entry.buy_price)}</strong>
@@ -162,14 +174,14 @@ export default function StockIns() {
             <dl>
               <dt>Stok sekarang</dt>
               <dd>
-                {check.stock.toLocaleString('id-ID')} {selected.unit}
+                {check.stock.toLocaleString('id-ID')} {target.unit}
               </dd>
               <dt>HPP sekarang</dt>
-              <dd>{rupiah(selected.avg_cost)}</dd>
+              <dd>{rupiah(target.avg_cost)}</dd>
               <dt>Harga beli terakhir</dt>
               <dd>{check.last ? rupiah(check.last) : 'Belum ada'}</dd>
               <dt>Harga jual</dt>
-              <dd>{check.sell ? rupiah(check.sell) : 'Belum diisi'}</dd>
+              <dd>{check.current ? rupiah(check.current) : 'Belum diisi'}</dd>
               {check.diff !== null && (
                 <>
                   <dt>Selisih harga beli</dt>
@@ -185,14 +197,14 @@ export default function StockIns() {
                   <dd>{rupiah(check.newCost)}</dd>
                   {check.sell > 0 && (
                     <>
-                      <dt>Untung per {selected.unit}</dt>
+                      <dt>Untung per {target.unit}</dt>
                       <dd>{rupiah(check.sell - check.newCost)}</dd>
                     </>
                   )}
                 </>
               )}
             </dl>
-            <small>Nilai HPP dan harga di atas per {selected.unit}.</small>
+            <small>Nilai HPP dan harga di atas per {target.unit}.</small>
             {check.warnings.map((w) => (
               <p key={w} className="error">
                 {w}
