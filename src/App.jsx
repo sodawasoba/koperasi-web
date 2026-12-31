@@ -11,6 +11,7 @@ import Stock from './pages/Stock.jsx'
 import Products from './pages/Products.jsx'
 import Suppliers from './pages/Suppliers.jsx'
 import StockIns from './pages/StockIns.jsx'
+import logo from './assets/images/logo.png'
 
 const MENU = {
   manager: [
@@ -77,7 +78,7 @@ export default function App() {
   return (
     <div className="shell">
       <nav>
-        <strong>Koperasi Produsen</strong>
+        <img className="nav-logo" src={logo} alt="Koperasi Sejahtera" />
         {menu.map((item) => (
           <button key={item} aria-current={item === active ? 'page' : undefined} onClick={() => setPage(item)}>
             {item}

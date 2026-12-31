@@ -790,3 +790,21 @@ td:last-child:not(:first-child) {
   color: #a32018;
   font-weight: 700;
 }
+
+/* Logo di navbar; object-fit memangkas ruang kosong atas-bawah pada gambar */
+.nav-logo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2.9;
+  object-fit: cover;
+  flex-shrink: 0;
+  margin-bottom: 1rem;
+}
+@media (max-width: 760px) {
+  .nav-logo {
+    width: auto;
+    height: 2.75rem;
+    margin: 0;
+    align-self: center;
+  }
+}
