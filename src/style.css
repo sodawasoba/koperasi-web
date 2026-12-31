@@ -751,3 +751,22 @@ td:last-child:not(:first-child) {
     display: none;
   }
 }
+
+/* Cek harga produk masuk */
+.price-check {
+  grid-column: 1 / -1;
+  flex-basis: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.price-check dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0 0 0.5rem;
+}
+.price-check dd {
+  margin: 0;
+  font-weight: 700;
+}

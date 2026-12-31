@@ -4,6 +4,36 @@ import SearchSelect from '../components/SearchSelect.jsx'
 import { rupiah, RupiahInput } from '../components/Rupiah.jsx'
 
 const today = () => new Date().toLocaleDateString('en-CA')
+const BATAS_SELISIH = 10 // persen perubahan harga beli yang perlu dicek ulang
+
+// Semua angka dihitung per satuan dasar, sama dengan rumus HPP di backend
+function checkPrice(product, entry) {
+  const factor = Number(product.units.find((u) => u.name === entry.entry_unit)?.factor ?? 1)
+  const stock = Number(product.stock)
+  const qty = Number(entry.qty)
+  const price = Number(entry.buy_price)
+  const last = Number(product.last_buy_price)
+  const sell = Number(product.sell_price)
+  const ready = qty > 0 && price > 0
+  const newCost = ready ? (stock * Number(product.avg_cost) + qty * price) / (stock + qty * factor) : null
+  const diff = price > 0 && last > 0 ? (price / factor / last - 1) * 100 : null
+  const warnings = []
+
+  if (diff !== null && Math.abs(diff) > BATAS_SELISIH)
+    warnings.push(
+      `Harga beli ${diff > 0 ? 'naik' : 'turun'} ${Math.abs(diff).toFixed(1)}% dari pembelian terakhir. Cek lagi harga dan satuannya.`,
+    )
+  if (ready) {
+    const prices = [{ name: product.unit, factor: 1, sell_price: sell }, ...product.units]
+    for (const u of prices) {
+      if (Number(u.sell_price) > 0 && Number(u.sell_price) < newCost * u.factor)
+        warnings.push(`Harga jual per ${u.name} (${rupiah(u.sell_price)}) di bawah HPP baru (${rupiah(newCost * u.factor)}).`)
+    }
+  }
+
+  return { stock, last, sell, newCost, diff, warnings }
+}
+
 const newEntry = () => ({
   supplier_id: '',
   name: '',
@@ -43,6 +73,9 @@ export default function StockIns() {
 
   const findProduct = (name) => data.products.find((p) => p.name.toLowerCase() === name.trim().toLowerCase())
 
+  const selected = findProduct(entry.name)
+  const check = selected && checkPrice(selected, entry)
+
   const input = (state, set, key, label, props) => (
     <label>
       {label}
@@ -63,6 +96,7 @@ export default function StockIns() {
         className="product"
         onSubmit={(e) => {
           e.preventDefault()
+          if (check?.warnings.length && !window.confirm(`${check.warnings.join('\n')}\n\nTetap simpan?`)) return
           send(
             '/stock-ins',
             {
@@ -123,6 +157,49 @@ export default function StockIns() {
         <p>
           Total pembelian: <strong>{rupiah(entry.qty * entry.buy_price)}</strong>
         </p>
+        {check && (
+          <div className="price-check" aria-live="polite">
+            <dl>
+              <dt>Stok sekarang</dt>
+              <dd>
+                {check.stock.toLocaleString('id-ID')} {selected.unit}
+              </dd>
+              <dt>HPP sekarang</dt>
+              <dd>{rupiah(selected.avg_cost)}</dd>
+              <dt>Harga beli terakhir</dt>
+              <dd>{check.last ? rupiah(check.last) : 'Belum ada'}</dd>
+              <dt>Harga jual</dt>
+              <dd>{check.sell ? rupiah(check.sell) : 'Belum diisi'}</dd>
+              {check.diff !== null && (
+                <>
+                  <dt>Selisih harga beli</dt>
+                  <dd>
+                    {check.diff > 0 ? '+' : ''}
+                    {check.diff.toFixed(1)}%
+                  </dd>
+                </>
+              )}
+              {check.newCost !== null && (
+                <>
+                  <dt>Perkiraan HPP baru</dt>
+                  <dd>{rupiah(check.newCost)}</dd>
+                  {check.sell > 0 && (
+                    <>
+                      <dt>Untung per {selected.unit}</dt>
+                      <dd>{rupiah(check.sell - check.newCost)}</dd>
+                    </>
+                  )}
+                </>
+              )}
+            </dl>
+            <small>Nilai HPP dan harga di atas per {selected.unit}.</small>
+            {check.warnings.map((w) => (
+              <p key={w} className="error">
+                {w}
+              </p>
+            ))}
+          </div>
+        )}
         <button disabled={busy}>Simpan produk masuk</button>
       </form>
 
