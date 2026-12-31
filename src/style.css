@@ -831,3 +831,44 @@ td:last-child:not(:first-child) {
     align-self: center;
   }
 }
+
+/* Jam di header dan footer aplikasi */
+.clock {
+  margin-left: auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.shell .content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.shell .content main {
+  flex: 1;
+}
+.app-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.9rem 1.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+@media (max-width: 760px) {
+  .clock {
+    font-size: 0.8rem;
+  }
+  .app-footer {
+    padding-inline: 1rem;
+  }
+}
+@media print {
+  .app-footer {
+    display: none;
+  }
+  .shell .content {
+    display: block;
+  }
+}
