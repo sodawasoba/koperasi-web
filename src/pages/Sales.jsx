@@ -15,6 +15,7 @@ export default function Sales() {
   const [success, setSuccess] = useState(null)
   const [busy, setBusy] = useState(false)
   const [search, setSearch] = useState('')
+  const [pick, setPick] = useState({})
 
   const load = () =>
     api('/sales/options')
@@ -30,9 +31,17 @@ export default function Sales() {
   const total = items.reduce((s, p) => s + unitOf(p).sell_price * qty[p.id], 0)
 
   // Produk yang sudah diisi jumlahnya tetap tampil walau tidak cocok dengan pencarian
-  const visible = data.products.filter(
-    (p) => Number(qty[p.id]) > 0 || p.name.toLowerCase().includes(search.trim().toLowerCase()),
+  const filled = (p) => Number(qty[p.id]) > 0
+  const matches = data.products.filter(
+    (p) => filled(p) || `${p.name} ${p.brand}`.toLowerCase().includes(search.trim().toLowerCase()),
   )
+  // Per nama produk: merk yang sudah diisi tampil sendiri, sisanya dipilih lewat satu baris
+  const visible = [...new Set(matches.map((p) => p.name))].flatMap((name) => {
+    const group = matches.filter((p) => p.name === name)
+    const open = group.filter((p) => !filled(p))
+    const current = open.find((p) => p.id === pick[name]) ?? open[0]
+    return group.filter((p) => filled(p) || p === current).map((p) => ({ ...p, choices: filled(p) ? [] : open }))
+  })
 
   async function submit(e) {
     e.preventDefault()
@@ -87,7 +96,7 @@ export default function Sales() {
         Cari produk
         <input
           type="search"
-          placeholder="Ketik nama produk"
+          placeholder="Ketik nama produk atau merk"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
@@ -98,6 +107,7 @@ export default function Sales() {
           <thead>
             <tr>
               <th>Produk</th>
+              <th>Merk</th>
               <th>Satuan</th>
               <th>Harga</th>
               <th>Stok</th>
@@ -109,6 +119,23 @@ export default function Sales() {
             {visible.map((p) => (
               <tr key={p.id}>
                 <td>{p.name}</td>
+                <td>
+                  {p.choices.length > 1 ? (
+                    <select
+                      aria-label={`Merk ${p.name}`}
+                      value={p.id}
+                      onChange={(e) => setPick({ ...pick, [p.name]: Number(e.target.value) })}
+                    >
+                      {p.choices.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.brand || 'Tanpa merk'}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    p.brand || '-'
+                  )}
+                </td>
                 <td>
                   <select
                     aria-label={`Satuan ${p.name}`}
@@ -133,7 +160,10 @@ export default function Sales() {
                     step="0.001"
                     aria-label={`Jumlah ${p.name}`}
                     value={qty[p.id] ?? ''}
-                    onChange={(e) => setQty({ ...qty, [p.id]: e.target.value })}
+                    onChange={(e) => {
+                      setPick({ ...pick, [p.name]: p.id })
+                      setQty({ ...qty, [p.id]: e.target.value })
+                    }}
                   />
                 </td>
                 <td>{rupiah(unitOf(p).sell_price * (qty[p.id] || 0))}</td>
@@ -142,7 +172,7 @@ export default function Sales() {
           </tbody>
           <tfoot>
             <tr>
-              <td colSpan="5">Total belanja (tunai)</td>
+              <td colSpan="6">Total belanja (tunai)</td>
               <td>{rupiah(total)}</td>
             </tr>
           </tfoot>

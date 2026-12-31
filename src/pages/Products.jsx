@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from '../lib/api.js'
 import { rupiah, RupiahInput } from '../components/Rupiah.jsx'
 
-const EMPTY = { sku: '', name: '', unit: 'kg', avg_cost: '', sell_price: '', units: [] }
+const EMPTY = { sku: '', name: '', brand: '', unit: 'kg', avg_cost: '', sell_price: '', units: [] }
 
 export default function Products() {
   const [products, setProducts] = useState([])
@@ -43,11 +43,11 @@ export default function Products() {
     e.preventDefault()
     setSaving(true)
     setError('')
-    const { sku, name, unit, avg_cost, sell_price, units } = form
+    const { sku, name, brand, unit, avg_cost, sell_price, units } = form
     try {
       await api(form.id ? `/products/${form.id}` : '/products', {
         method: form.id ? 'PUT' : 'POST',
-        body: { sku, name, unit, avg_cost, sell_price, units },
+        body: { sku, name, brand, unit, avg_cost, sell_price, units },
       })
       setForm(EMPTY)
       await load()
@@ -66,6 +66,10 @@ export default function Products() {
           <h2 className="full">Ubah produk</h2>
           {field('sku', 'Kode')}
           {field('name', 'Nama produk')}
+          <label>
+            Merk
+            <input maxLength="100" value={form.brand} onChange={(e) => setForm({ ...form, brand: e.target.value })} />
+          </label>
           {field('unit', 'Satuan dasar')}
           <label>
             HPP per satuan
@@ -150,7 +154,9 @@ export default function Products() {
             <tbody>
               {products.map((p) => (
                 <tr key={p.id}>
-                  <td>{p.name}</td>
+                  <td>
+                    {p.name} {p.brand}
+                  </td>
                   <td>
                     {Number(p.stock) ? `${Number(p.stock).toLocaleString('id-ID')} ${p.unit}` : 'Habis'}
                     {p.units.map((u) => (

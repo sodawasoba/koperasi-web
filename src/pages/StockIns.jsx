@@ -38,6 +38,7 @@ function checkPrice(product, entry) {
 const newEntry = () => ({
   supplier_id: '',
   name: '',
+  brand: '',
   unit: 'kg',
   entry_unit: '',
   qty: '',
@@ -73,9 +74,11 @@ export default function StockIns({ role }) {
     setBusy(false)
   }
 
-  const findProduct = (name) => data.products.find((p) => p.name.toLowerCase() === name.trim().toLowerCase())
+  const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase()
+  // Produk yang sama dengan merk berbeda punya stok, HPP, dan harga sendiri
+  const findProduct = (name, brand) => data.products.find((p) => same(p.name, name) && same(p.brand, brand))
 
-  const selected = findProduct(entry.name)
+  const selected = findProduct(entry.name, entry.brand)
   // Produk baru belum punya riwayat, jadi dibandingkan dengan isian ini saja
   const target =
     selected ?? (entry.name.trim() ? { unit: entry.unit, units: [], stock: 0, avg_cost: 0, sell_price: 0 } : null)
@@ -107,9 +110,10 @@ export default function StockIns({ role }) {
             {
               ...entry,
               name: entry.name.trim(),
+              brand: entry.brand.trim(),
               entry_unit: entry.entry_unit || null,
               new_sell_price: entry.new_sell_price || null,
-              product_id: findProduct(entry.name)?.id ?? null,
+              product_id: findProduct(entry.name, entry.brand)?.id ?? null,
             },
             () => setEntry(newEntry()),
             'Produk masuk disimpan.',
@@ -135,18 +139,35 @@ export default function StockIns({ role }) {
             onChange={(e) => setEntry({ ...entry, name: e.target.value, entry_unit: '', new_sell_price: '' })}
           />
           <datalist id="daftar-produk">
-            {data.products.map((p) => (
-              <option key={p.id} value={p.name} />
+            {[...new Set(data.products.map((p) => p.name))].map((name) => (
+              <option key={name} value={name} />
             ))}
           </datalist>
         </label>
-        {entry.name.trim() && !findProduct(entry.name) && input(entry, setEntry, 'unit', 'Satuan (produk baru)')}
-        {findProduct(entry.name) && (
+        <label>
+          Merk (kosongkan jika tanpa merk)
+          <input
+            list="daftar-merk"
+            autoComplete="off"
+            maxLength="100"
+            value={entry.brand}
+            onChange={(e) => setEntry({ ...entry, brand: e.target.value, entry_unit: '', new_sell_price: '' })}
+          />
+          <datalist id="daftar-merk">
+            {data.products
+              .filter((p) => p.brand && same(p.name, entry.name))
+              .map((p) => (
+                <option key={p.id} value={p.brand} />
+              ))}
+          </datalist>
+        </label>
+        {entry.name.trim() && !findProduct(entry.name, entry.brand) && input(entry, setEntry, 'unit', 'Satuan (produk baru)')}
+        {findProduct(entry.name, entry.brand) && (
           <label>
             Satuan
             <select value={entry.entry_unit} onChange={(e) => setEntry({ ...entry, entry_unit: e.target.value })}>
-              <option value="">{findProduct(entry.name).unit}</option>
-              {findProduct(entry.name).units.map((u) => (
+              <option value="">{findProduct(entry.name, entry.brand).unit}</option>
+              {findProduct(entry.name, entry.brand).units.map((u) => (
                 <option key={u.id} value={u.name}>
                   {u.name}
                 </option>
@@ -236,7 +257,9 @@ export default function StockIns({ role }) {
                 <tr key={s.id}>
                   <td>{s.date.slice(0, 10)}</td>
                   <td>{s.supplier.name}</td>
-                  <td>{s.product.name}</td>
+                  <td>
+                    {s.product.name} {s.product.brand}
+                  </td>
                   <td>
                     {Number(s.qty)} {s.product.unit}
                   </td>

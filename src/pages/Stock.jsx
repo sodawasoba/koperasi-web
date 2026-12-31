@@ -21,7 +21,7 @@ export default function Stock() {
     )
   if (!products) return <p>Memuat…</p>
 
-  const shown = products.filter((p) => p.name.toLowerCase().includes(search.toLowerCase()))
+  const shown = products.filter((p) => `${p.name} ${p.brand}`.toLowerCase().includes(search.toLowerCase()))
 
   return (
     <>
@@ -44,7 +44,9 @@ export default function Stock() {
             <tbody>
               {shown.map((p) => (
                 <tr key={p.id}>
-                  <td>{p.name}</td>
+                  <td>
+                    {p.name} {p.brand}
+                  </td>
                   <td>
                     {Number(p.stock)} {p.unit}
                   </td>
