@@ -1187,3 +1187,62 @@ nav .nav-toggle {
     display: none; /* di HP cukup label di header */
   }
 }
+
+/* Login: kolom wajib, lihat password, dan peringatan gagal */
+.req {
+  color: #c0392b;
+}
+.login label[for='password'] {
+  margin-bottom: -0.7rem;
+}
+.password-field {
+  position: relative;
+}
+.password-field input {
+  width: 100%;
+  padding-right: 3rem;
+}
+.login .password-field button {
+  position: absolute;
+  top: 50%;
+  right: 0.25rem;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  min-height: 0;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+.login input[aria-invalid='true'] {
+  border-color: #c0392b;
+}
+.login-alert {
+  padding: 0.7rem 0.9rem;
+  border: 1px solid #e6b0aa;
+  border-left: 5px solid #c0392b;
+  border-radius: 8px;
+  background: #fdedec;
+  color: #8a241b;
+  animation: shake 0.3s ease-in-out;
+}
+.login-alert strong,
+.login-alert span {
+  display: block;
+}
+@keyframes shake {
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-alert {
+    animation: none;
+  }
+}
