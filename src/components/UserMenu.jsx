@@ -87,8 +87,10 @@ export default function UserMenu({ user, onLogout }) {
             <dd>{user.email}</dd>
             <dt>Peran</dt>
             <dd className="cap">{role}</dd>
+            <dt>Koperasi</dt>
+            <dd>{user.cooperative ?? '-'}</dd>
             <dt>Cabang</dt>
-            <dd>{user.branch ?? 'Semua cabang'}</dd>
+            <dd>{user.branch ?? 'Tidak terikat cabang'}</dd>
           </dl>
         </Modal>
       )}

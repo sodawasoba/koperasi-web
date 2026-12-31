@@ -14,7 +14,6 @@ function track(step) {
 
 export async function api(path, { body, method = body ? 'POST' : 'GET' } = {}) {
   const token = localStorage.getItem('token')
-  const branch = localStorage.getItem('branchId') // hanya terisi untuk super admin
   const reading = method === 'GET'
   if (reading) track(1)
   let res
@@ -25,7 +24,6 @@ export async function api(path, { body, method = body ? 'POST' : 'GET' } = {}) {
         Accept: 'application/json',
         'Content-Type': 'application/json',
         ...(token && { Authorization: `Bearer ${token}` }),
-        ...(branch && { 'X-Branch-Id': branch }),
       },
       body: body && JSON.stringify(body),
     })
