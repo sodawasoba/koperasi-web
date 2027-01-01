@@ -4,6 +4,7 @@ import UserMenu from './components/UserMenu.jsx'
 import LogoutIcon from './components/LogoutIcon.jsx'
 import Clock from './components/Clock.jsx'
 import Loader, { PageLoader } from './components/Loader.jsx'
+import Logout from './components/Logout.jsx'
 import Footer from './components/Footer.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import Users from './pages/Users.jsx'
@@ -70,6 +71,7 @@ export default function App() {
   const [checking, setChecking] = useState(() => !!localStorage.getItem('token'))
   const [page, setPage] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
+  const [leaving, setLeaving] = useState('')
 
   useEffect(() => {
     if (!checking) return
@@ -79,11 +81,19 @@ export default function App() {
       .finally(() => setChecking(false))
   }, [])
 
+  const askLogout = () => setLeaving('confirm')
+
   async function logout() {
-    await api('/logout', { method: 'POST' }).catch(() => {})
+    setLeaving('leaving')
+    // animasi tampil minimal sebentar walaupun server cepat
+    await Promise.all([
+      api('/logout', { method: 'POST' }).catch(() => {}),
+      new Promise((done) => setTimeout(done, 1200)),
+    ])
     localStorage.removeItem('token')
     setUser(null)
     setPage('')
+    setLeaving('')
   }
 
   if (checking) return <Loader />
@@ -127,7 +137,7 @@ export default function App() {
               {item}
             </button>
           ))}
-          <button className="out" onClick={logout}>
+          <button className="out" onClick={askLogout}>
             <LogoutIcon />
             Keluar
           </button>
@@ -141,7 +151,7 @@ export default function App() {
           </div>
           <div className="header-right">
             <Clock />
-            <UserMenu user={user} onLogout={logout} />
+            <UserMenu user={user} onLogout={askLogout} />
           </div>
         </header>
         <main>
@@ -153,6 +163,7 @@ export default function App() {
         </main>
         <Footer />
         <PageLoader />
+        <Logout step={leaving} name={user.name} onCancel={() => setLeaving('')} onConfirm={logout} />
       </div>
     </div>
   )
