@@ -4,7 +4,7 @@ import logo from '../assets/images/logo-dark.png'
 
 // Memakai glob supaya build tetap jalan walau file gambarnya belum ada
 const [loginImage] = Object.values(
-  import.meta.glob('../assets/images/images-login.png', { eager: true, import: 'default' }),
+  import.meta.glob('../assets/images/bg-ruangkoperasi.png', { eager: true, import: 'default' }),
 )
 
 export default function Login({ onLogin }) {
@@ -38,9 +38,10 @@ export default function Login({ onLogin }) {
 
   return (
     <div className="login">
-      <aside>
-        {/* <p>Penjualan, stok, dan tabungan anggota dalam satu tempat.</p> */}
-        <div className="login-art">{loginImage && <img src={loginImage} alt="" />}</div>
+      <aside style={loginImage && { '--login-image': `url("${loginImage}")` }}>
+        {loginImage && (
+          <img src={loginImage} alt="Ruang Koperasi, bersama membangun kesejahteraan bersama" />
+        )}
       </aside>
       <main>
         <form onSubmit={submit} noValidate>
