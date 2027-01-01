@@ -163,7 +163,7 @@ export default function App() {
         </main>
         <Footer />
         <PageLoader />
-        <Logout step={leaving} name={user.name} onCancel={() => setLeaving('')} onConfirm={logout} />
+        <Logout step={leaving} onCancel={() => setLeaving('')} onConfirm={logout} />
       </div>
     </div>
   )

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { pending } from '../lib/api.js'
 
-export default function Loader() {
+export default function Loader({ text = 'Memuat data' }) {
   return (
     <div className="loader" role="status">
       <div className="loader-card">
@@ -11,7 +11,7 @@ export default function Loader() {
           <span>RK</span>
         </div>
         <p>
-          Memuat data
+          {text}
           <b aria-hidden="true">.</b>
           <b aria-hidden="true">.</b>
           <b aria-hidden="true">.</b>

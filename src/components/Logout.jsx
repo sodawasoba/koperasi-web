@@ -1,8 +1,9 @@
 import Modal from './Modal.jsx'
+import Loader from './Loader.jsx'
 import LogoutIcon from './LogoutIcon.jsx'
 
 // step: 'confirm' untuk tanya dulu, 'leaving' untuk animasi keluar
-export default function Logout({ step, name, onCancel, onConfirm }) {
+export default function Logout({ step, onCancel, onConfirm }) {
   if (step === 'confirm')
     return (
       <Modal title="Keluar dari aplikasi?" onClose={onCancel}>
@@ -23,17 +24,7 @@ export default function Logout({ step, name, onCancel, onConfirm }) {
       </Modal>
     )
 
-  if (step === 'leaving')
-    return (
-      <div className="logout-screen" role="status">
-        <span className="logout-icon">
-          <LogoutIcon />
-        </span>
-        <strong>Sampai jumpa, {name}</strong>
-        <p>Sedang keluar dengan aman…</p>
-        <i aria-hidden="true" />
-      </div>
-    )
+  if (step === 'leaving') return <Loader text="Sedang keluar" />
 
   return null
 }
