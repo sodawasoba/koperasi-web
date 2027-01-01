@@ -1,5 +1,6 @@
 import EmptyState from '../components/EmptyState.jsx'
 import { useEffect, useState } from 'react'
+import SplitUnit from '../components/SplitUnit.jsx'
 import { api } from '../lib/api.js'
 import { rupiah, RupiahInput } from '../components/Rupiah.jsx'
 
@@ -130,6 +131,17 @@ export default function Products() {
           </div>
         </form>
       )}
+      {form.id && (
+        <SplitUnit
+          key={form.id}
+          product={form}
+          onDone={async () => {
+            setForm(EMPTY)
+            await load()
+          }}
+        />
+      )}
+
       {error && (
         <p className="error" role="alert">
           {error}

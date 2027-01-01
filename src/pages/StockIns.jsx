@@ -215,6 +215,12 @@ export default function StockIns({ role }) {
                   </select>
                 </label>
               )}
+              {selected && Object.keys(CONVERSIONS).some((k) => k.startsWith(`${selected.unit}/`)) && (
+                <p className="convert">
+                  Produk ini bersatuan dasar <strong>{selected.unit}</strong>. Untuk menjualnya dalam satuan lebih kecil,
+                  buka Data produk → Ubah → Pecah satuan.
+                </p>
+              )}
               {!selected && role === 'manager' && (
                 <label className="big-toggle">
                   <input type="checkbox" checked={entry.big} onChange={(e) => setEntry({ ...entry, big: e.target.checked })} />
