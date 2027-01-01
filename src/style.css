@@ -1936,3 +1936,28 @@ select:focus-visible {
     padding: 1.5rem;
   }
 }
+
+/* Kotak koperasi berisi daftar cabangnya */
+.coop-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
+}
+.coop-head h2 {
+  flex: 1;
+  margin: 0;
+  padding-left: 0.6rem;
+  border-left: 4px solid var(--grain);
+  font-size: 1.1rem;
+}
+.coop-head button.ghost {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.box > form.product {
+  margin-bottom: 1rem;
+  background: #f7f9f8;
+}
