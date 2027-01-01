@@ -1961,3 +1961,64 @@ select:focus-visible {
   margin-bottom: 1rem;
   background: #f7f9f8;
 }
+
+/* Akun manager per koperasi dan cabang */
+.manager-search {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 26rem;
+  margin-bottom: 1rem;
+}
+.branch-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.branch-list li {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--line);
+}
+.branch-info small,
+.manager-text small {
+  display: block;
+  color: var(--muted);
+}
+.branch-managers {
+  display: grid;
+  gap: 0.6rem;
+}
+.manager-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.manager-text {
+  flex: 1;
+  min-width: 9rem;
+  overflow-wrap: anywhere;
+}
+.no-manager {
+  justify-self: start;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: #fff8e1;
+  color: #8a5a00;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.branch-list button.add-manager {
+  background: var(--surface);
+  border-color: var(--leaf);
+  color: var(--leaf);
+}
+@media (max-width: 760px) {
+  .branch-list li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+}
