@@ -32,7 +32,7 @@ const MENU = {
     'Penjualan',
     'Laporan',
     'Pengaturan struk',
-    'Pengguna',
+    'Data User',
   ],
   kasir: ['Penjualan', 'Stok produk'],
   kepala_gudang: ['Stok produk', 'Produk masuk', 'Stok opname'],
@@ -42,7 +42,7 @@ const MENU = {
 const PAGES = {
   manager: {
     Dashboard,
-    Pengguna: Users,
+    'Data User': Users,
     Supplier: Suppliers,
     'Produk masuk': StockIns,
     'Data produk': Products,
