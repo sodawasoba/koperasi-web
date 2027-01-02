@@ -4,7 +4,7 @@ import logo from '../assets/images/logo-dark.png'
 
 // Gambar yang tampil bergantian, urut sesuai nama file
 const SLIDES = Object.values(
-  import.meta.glob('../assets/images/bg[23]-ruangkoperasi.png', { eager: true, import: 'default' }),
+  import.meta.glob('../assets/images/bg*-ruangkoperasi.webp', { eager: true, import: 'default' }),
 )
 const JEDA = 5000 // lama tiap gambar, dalam milidetik
 

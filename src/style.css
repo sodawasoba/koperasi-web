@@ -2331,6 +2331,9 @@ button.manage-types {
 }
 
 /* Gambar login bergantian dengan efek memudar */
+.login aside {
+  grid-template-columns: 100%;
+}
 .login aside img.slide {
   grid-area: 1 / 1;
   opacity: 0;
@@ -2372,5 +2375,48 @@ button.manage-types {
   .login aside img.slide {
     transform: none;
     transition: none;
+  }
+}
+
+/* Efek ganti gambar: blur-zoom */
+.login aside img.slide {
+  filter: blur(14px);
+  transform: scale(1.08);
+  transition: opacity 1.2s ease, filter 1.2s ease, transform 1.2s ease;
+}
+.login aside img.slide.active {
+  filter: blur(0);
+  transform: scale(1);
+  transition: opacity 1.2s ease, filter 1.2s ease, transform 5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Titik aktif terisi selama gambar tampil (samakan 5s dengan JEDA di Login.jsx) */
+.login .slide-dots button[aria-current='true'] {
+  position: relative;
+  overflow: hidden;
+  background: #9fb5aa;
+}
+.login .slide-dots button[aria-current='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--leaf);
+  transform-origin: left;
+  animation: isi-titik 5s linear forwards;
+}
+@keyframes isi-titik {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login aside img.slide,
+  .login aside img.slide.active {
+    filter: none;
+    transform: none;
+    transition: none;
+  }
+  .login .slide-dots button[aria-current='true']::after {
+    animation: none;
   }
 }
