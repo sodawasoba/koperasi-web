@@ -4,6 +4,7 @@ import UserMenu from './components/UserMenu.jsx'
 import LogoutIcon from './components/LogoutIcon.jsx'
 import Clock from './components/Clock.jsx'
 import Loader, { PageLoader } from './components/Loader.jsx'
+import MenuIcon from './components/MenuIcon.jsx'
 import Footer from './components/Footer.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import Users from './pages/Users.jsx'
@@ -112,6 +113,16 @@ export default function App() {
   return (
     <div className={hidden ? 'shell collapsed' : 'shell'}>
       <nav>
+        <button
+          type="button"
+          className="side-toggle"
+          aria-label={hidden ? 'Lebarkan sidebar' : 'Kecilkan sidebar'}
+          aria-expanded={!hidden}
+          title={hidden ? 'Lebarkan sidebar' : 'Kecilkan sidebar'}
+          onClick={toggleSidebar}
+        >
+          ☰
+        </button>
         <img className="nav-logo" src={logo} alt="Ruang Koperasi" />
         {branchName && (
           <div className="nav-branch">
@@ -132,13 +143,15 @@ export default function App() {
           {menu.map((item) => (
             <button
               key={item}
+              title={hidden ? item : undefined}
               aria-current={item === active ? 'page' : undefined}
               onClick={() => {
                 setPage(item)
                 setMenuOpen(false)
               }}
             >
-              {item}
+              <MenuIcon name={item} />
+              <span className="menu-label">{item}</span>
             </button>
           ))}
           {/* <button className="out" onClick={logout}>
@@ -149,25 +162,10 @@ export default function App() {
       </nav>
       <div className="content">
         <header>
-          <div className="header-left">
-            <button
-              type="button"
-              className="side-toggle"
-              aria-label={hidden ? 'Tampilkan sidebar' : 'Sembunyikan sidebar'}
-              aria-expanded={!hidden}
-              title={hidden ? 'Tampilkan sidebar' : 'Sembunyikan sidebar'}
-              onClick={toggleSidebar}
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM9 4v16" />
-                <path d={hidden ? 'M13 9l3 3-3 3' : 'M16 9l-3 3 3 3'} />
-              </svg>
-            </button>
             <div className="page-title">
               <h1>{active}</h1>
               {branchName && <span className="branch-chip">Cabang {branchName}</span>}
             </div>
-          </div>
           <div className="header-right">
             <Clock />
             <UserMenu user={user} onLogout={logout} />
