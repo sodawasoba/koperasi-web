@@ -2329,3 +2329,48 @@ button.manage-types {
 .type-list small {
   color: var(--muted);
 }
+
+/* Gambar login bergantian dengan efek memudar */
+.login aside img.slide {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 1.2s ease, transform 6s ease-out;
+}
+.login aside img.slide.active {
+  opacity: 1;
+  transform: scale(1);
+}
+.slide-dots {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.8);
+  transform: translateX(-50%);
+}
+.login .slide-dots button {
+  width: 0.65rem;
+  height: 0.65rem;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #9fb5aa;
+  cursor: pointer;
+  transition: width 0.3s, background 0.3s;
+}
+.login .slide-dots button[aria-current='true'] {
+  width: 1.75rem;
+  background: var(--leaf);
+}
+@media (prefers-reduced-motion: reduce) {
+  .login aside img.slide {
+    transform: none;
+    transition: none;
+  }
+}

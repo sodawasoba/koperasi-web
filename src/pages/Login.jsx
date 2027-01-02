@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api } from '../lib/api.js'
 import logo from '../assets/images/logo-dark.png'
 
-// Memakai glob supaya build tetap jalan walau file gambarnya belum ada
-const [loginImage] = Object.values(
-  import.meta.glob('../assets/images/bg-ruangkoperasi.png', { eager: true, import: 'default' }),
+// Gambar yang tampil bergantian, urut sesuai nama file
+const SLIDES = Object.values(
+  import.meta.glob('../assets/images/bg[23]-ruangkoperasi.png', { eager: true, import: 'default' }),
 )
+const JEDA = 5000 // lama tiap gambar, dalam milidetik
 
 export default function Login({ onLogin }) {
   const [email, setEmail] = useState('')
@@ -14,6 +15,14 @@ export default function Login({ onLogin }) {
   const [loading, setLoading] = useState(false)
   const [show, setShow] = useState(false)
   const [missing, setMissing] = useState({})
+  const [slide, setSlide] = useState(0)
+
+  // Jeda dihitung ulang setiap kali gambar berganti, termasuk saat titik diklik
+  useEffect(() => {
+    if (SLIDES.length < 2) return
+    const timer = setTimeout(() => setSlide((slide + 1) % SLIDES.length), JEDA)
+    return () => clearTimeout(timer)
+  }, [slide])
 
   async function submit(e) {
     e.preventDefault()
@@ -38,9 +47,27 @@ export default function Login({ onLogin }) {
 
   return (
     <div className="login">
-      <aside style={loginImage && { '--login-image': `url("${loginImage}")` }}>
-        {loginImage && (
-          <img src={loginImage} alt="Ruang Koperasi, bersama membangun kesejahteraan bersama" />
+      <aside style={SLIDES.length ? { '--login-image': `url("${SLIDES[slide]}")` } : undefined}>
+        {SLIDES.map((src, i) => (
+          <img
+            key={src}
+            src={src}
+            className={i === slide ? 'slide active' : 'slide'}
+            alt={i === slide ? 'Ruang Koperasi, bersama membangun kesejahteraan bersama' : ''}
+          />
+        ))}
+        {SLIDES.length > 1 && (
+          <div className="slide-dots">
+            {SLIDES.map((src, i) => (
+              <button
+                key={src}
+                type="button"
+                aria-label={`Gambar ${i + 1}`}
+                aria-current={i === slide}
+                onClick={() => setSlide(i)}
+              />
+            ))}
+          </div>
         )}
       </aside>
       <main>
