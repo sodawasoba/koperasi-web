@@ -2158,3 +2158,32 @@ nav .side-toggle:hover {
     display: none; /* HP sudah punya tombol menu */
   }
 }
+
+/* Tombol ☰ di header, paling kiri */
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+.header-left .side-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.6rem;
+  height: 2.6rem;
+  padding: 0;
+  font-size: 1.3rem;
+  color: var(--deep);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.header-left .side-toggle:hover {
+  background: var(--bg);
+}
+@media (max-width: 760px) {
+  .header-left .side-toggle {
+    display: none; /* HP memakai tombol menu di bar atas */
+  }
+}

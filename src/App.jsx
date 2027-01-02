@@ -113,16 +113,6 @@ export default function App() {
   return (
     <div className={hidden ? 'shell collapsed' : 'shell'}>
       <nav>
-        <button
-          type="button"
-          className="side-toggle"
-          aria-label={hidden ? 'Lebarkan sidebar' : 'Kecilkan sidebar'}
-          aria-expanded={!hidden}
-          title={hidden ? 'Lebarkan sidebar' : 'Kecilkan sidebar'}
-          onClick={toggleSidebar}
-        >
-          ☰
-        </button>
         <img className="nav-logo" src={logo} alt="Ruang Koperasi" />
         {branchName && (
           <div className="nav-branch">
@@ -162,10 +152,22 @@ export default function App() {
       </nav>
       <div className="content">
         <header>
+          <div className="header-left">
+            <button
+              type="button"
+              className="side-toggle"
+              aria-label={hidden ? 'Lebarkan sidebar' : 'Kecilkan sidebar'}
+              aria-expanded={!hidden}
+              title={hidden ? 'Lebarkan sidebar' : 'Kecilkan sidebar'}
+              onClick={toggleSidebar}
+            >
+              ☰
+            </button>
             <div className="page-title">
               <h1>{active}</h1>
               {branchName && <span className="branch-chip">Cabang {branchName}</span>}
             </div>
+          </div>
           <div className="header-right">
             <Clock />
             <UserMenu user={user} onLogout={logout} />
