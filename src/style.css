@@ -2278,3 +2278,29 @@ nav .side-toggle:hover {
     transform: translate(-50%, -1rem);
   }
 }
+/* Tablet mendatar dan layar yang hampir persegi: gambar harus utuh, tidak dipangkas */
+@media (min-width: 761px) and (orientation: landscape) and (max-aspect-ratio: 16/10),
+  (min-width: 761px) and (max-width: 1400px) and (orientation: landscape) and (pointer: coarse) {
+  .login {
+    grid-template-columns: minmax(0, 1fr) clamp(20rem, 36vw, 30rem);
+  }
+  .login aside {
+    display: grid;
+    place-items: center;
+  }
+  /* sisa ruang di atas dan bawah diisi versi buram gambar yang sama */
+  .login aside::before {
+    display: block;
+  }
+  .login aside img {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+    max-height: 100vh;
+    object-fit: contain;
+  }
+  .login main {
+    padding: 1.5rem;
+  }
+}
