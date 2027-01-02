@@ -4,7 +4,6 @@ import UserMenu from './components/UserMenu.jsx'
 import LogoutIcon from './components/LogoutIcon.jsx'
 import Clock from './components/Clock.jsx'
 import Loader, { PageLoader } from './components/Loader.jsx'
-import Logout from './components/Logout.jsx'
 import Footer from './components/Footer.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import Users from './pages/Users.jsx'
@@ -71,7 +70,9 @@ export default function App() {
   const [checking, setChecking] = useState(() => !!localStorage.getItem('token'))
   const [page, setPage] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
-  const [leaving, setLeaving] = useState('')
+  const [leaving, setLeaving] = useState(false)
+  // pilihan sidebar diingat di browser ini
+  const [hidden, setHidden] = useState(() => localStorage.getItem('sidebarHidden') === '1')
 
   useEffect(() => {
     if (!checking) return
@@ -81,10 +82,13 @@ export default function App() {
       .finally(() => setChecking(false))
   }, [])
 
-  const askLogout = () => setLeaving('confirm')
+  function toggleSidebar() {
+    localStorage.setItem('sidebarHidden', hidden ? '0' : '1')
+    setHidden(!hidden)
+  }
 
   async function logout() {
-    setLeaving('leaving')
+    setLeaving(true)
     // animasi tampil minimal sebentar walaupun server cepat
     await Promise.all([
       api('/logout', { method: 'POST' }).catch(() => {}),
@@ -93,7 +97,7 @@ export default function App() {
     localStorage.removeItem('token')
     setUser(null)
     setPage('')
-    setLeaving('')
+    setLeaving(false)
   }
 
   if (checking) return <Loader />
@@ -106,7 +110,7 @@ export default function App() {
   const branchName = user.branch // kosong untuk super admin
 
   return (
-    <div className="shell">
+    <div className={hidden ? 'shell collapsed' : 'shell'}>
       <nav>
         <img className="nav-logo" src={logo} alt="Ruang Koperasi" />
         {branchName && (
@@ -137,7 +141,7 @@ export default function App() {
               {item}
             </button>
           ))}
-          {/* <button className="out" onClick={askLogout}>
+          {/* <button className="out" onClick={logout}>
             <LogoutIcon />
             Keluar
           </button> */}
@@ -145,13 +149,28 @@ export default function App() {
       </nav>
       <div className="content">
         <header>
-          <div className="page-title">
-            <h1>{active}</h1>
-            {branchName && <span className="branch-chip">Cabang {branchName}</span>}
+          <div className="header-left">
+            <button
+              type="button"
+              className="side-toggle"
+              aria-label={hidden ? 'Tampilkan sidebar' : 'Sembunyikan sidebar'}
+              aria-expanded={!hidden}
+              title={hidden ? 'Tampilkan sidebar' : 'Sembunyikan sidebar'}
+              onClick={toggleSidebar}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM9 4v16" />
+                <path d={hidden ? 'M13 9l3 3-3 3' : 'M16 9l-3 3 3 3'} />
+              </svg>
+            </button>
+            <div className="page-title">
+              <h1>{active}</h1>
+              {branchName && <span className="branch-chip">Cabang {branchName}</span>}
+            </div>
           </div>
           <div className="header-right">
             <Clock />
-            <UserMenu user={user} onLogout={askLogout} />
+            <UserMenu user={user} onLogout={logout} />
           </div>
         </header>
         <main>
@@ -163,7 +182,7 @@ export default function App() {
         </main>
         <Footer />
         <PageLoader />
-        <Logout step={leaving} onCancel={() => setLeaving('')} onConfirm={logout} />
+        {leaving && <Loader text="Sedang keluar" />}
       </div>
     </div>
   )
