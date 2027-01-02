@@ -137,10 +137,10 @@ export default function App() {
               {item}
             </button>
           ))}
-          <button className="out" onClick={askLogout}>
+          {/* <button className="out" onClick={askLogout}>
             <LogoutIcon />
             Keluar
-          </button>
+          </button> */}
         </div>
       </nav>
       <div className="content">
