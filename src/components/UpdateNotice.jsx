@@ -16,7 +16,7 @@ export default function UpdateNotice() {
 
   return (
     <div className="update-notice" role="status">
-      <strong>Yang baru di v{pkg.version}</strong>
+      <strong>Update baru di v{pkg.version}</strong>
       <ul>
         {UPDATES.map((u) => (
           <li key={u}>{u}</li>
