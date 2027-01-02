@@ -1,19 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import pkg from '../../package.json'
+import { UPDATES } from '../lib/updates.js'
+import UpdateNotice from './UpdateNotice.jsx'
 
 const DEVELOPER = 'sodawa.webappsolutions'
 const DEVELOPER_URL = 'https://domain-developer.com' // ganti dengan alamat website developer
-
-// Tambahkan update baru di sini
-const UPDATES = [
-  'Menu kepala gudang: stok produk dan terima barang',
-  'Nomor nota supplier dan pencegahan input dobel',
-  'Koperasi pusat, cabang, dan akun manager',
-  'Bayar sebagian dan pengingat utang anggota',
-  'Riwayat penjualan hari ini dan cetak ulang struk',
-  'Satuan besar (ton ke kg) dan merk produk',
-  'Tampilan responsif dan sidebar ringkas',
-]
 
 export default function Footer() {
   const [open, setOpen] = useState(false)
@@ -35,6 +26,7 @@ export default function Footer() {
 
   return (
     <footer className="app-footer">
+      <UpdateNotice />
       <div className="version" ref={ref}>
         <button type="button" className="developer-link" aria-expanded={open} onClick={() => setOpen(!open)}>
           v{pkg.version}
