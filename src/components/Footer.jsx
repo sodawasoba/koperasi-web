@@ -4,7 +4,7 @@ import { UPDATES } from '../lib/updates.js'
 import UpdateNotice from './UpdateNotice.jsx'
 
 const DEVELOPER = 'sodawa.webappsolutions'
-const DEVELOPER_URL = 'https://domain-developer.com' // ganti dengan alamat website developer
+const DEVELOPER_URL = 'https://portfolio-sobadanu.vercel.app/'
 
 export default function Footer() {
   const [open, setOpen] = useState(false)
