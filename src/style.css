@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
 :root {
   --ink: #16271f;
   --muted: #5d6f65;
@@ -8,7 +8,7 @@
   --deep: #10392a;
   --grain: #e8b43a;
   --line: #dbe3de;
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: 'Poppins', system-ui, sans-serif;
   font-size: 15px;
   line-height: 1.5;
   color: var(--ink);
@@ -340,7 +340,7 @@ dd {
   color: #000;
   padding: 3mm;
   margin: 1rem 0;
-  font: 12px/1.4 monospace;
+  font: 12px/1.4 'Poppins', system-ui, sans-serif;
   border: 1px solid var(--line);
 }
 .receipt p {
