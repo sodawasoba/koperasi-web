@@ -2304,3 +2304,28 @@ nav .side-toggle:hover {
     padding: 1.5rem;
   }
 }
+
+/* Jenis pembagian tambahan */
+button.manage-types {
+  justify-self: start;
+  margin-bottom: 0.75rem;
+}
+.type-list {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+.type-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.type-list span {
+  flex: 1;
+}
+.type-list .off,
+.type-list small {
+  color: var(--muted);
+}

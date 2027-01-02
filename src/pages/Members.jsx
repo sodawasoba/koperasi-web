@@ -1,3 +1,4 @@
+import AllocationTypes from '../components/AllocationTypes.jsx'
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api.js'
 import { rupiah, RupiahInput } from '../components/Rupiah.jsx'
@@ -13,11 +14,13 @@ function SaleSplit({ sale, types, onSaved }) {
   const profit = sale.total - sale.total_cost
   const debt = sale.total - sale.paid
   const unpaid = debt > 0
+  // Jenis nonaktif tetap tampil pada belanja yang sudah memakainya, supaya nilainya tidak hilang
+  const shown = types.filter((t) => t.is_active || sale.allocations.some((a) => a.allocation_type_id === t.id))
   // Sisa hanya ditampilkan selagi mengisi; setelah disimpan dilihat di Laporan
   const saved =
     sale.allocations.length > 0 &&
     sale.allocations.every((a) => Number(a.amount) === Number(amounts[a.allocation_type_id] || 0))
-  const rest = profit - types.reduce((s, t) => s + Number(amounts[t.id] || 0), 0)
+  const rest = profit - shown.reduce((s, t) => s + Number(amounts[t.id] || 0), 0)
 
   async function submit(e) {
     e.preventDefault()
@@ -25,7 +28,7 @@ function SaleSplit({ sale, types, onSaved }) {
     try {
       await api(`/sales/${sale.id}/allocations`, {
         method: 'PUT',
-        body: { allocations: types.map((t) => ({ allocation_type_id: t.id, amount: amounts[t.id] || 0 })) },
+        body: { allocations: shown.map((t) => ({ allocation_type_id: t.id, amount: amounts[t.id] || 0 })) },
       })
       await onSaved()
     } catch (err) {
@@ -76,7 +79,7 @@ function SaleSplit({ sale, types, onSaved }) {
       ) : (
         <>
       <div className="fields">
-        {types.map((t) => (
+        {shown.map((t) => (
           <label key={t.id}>
             {t.name}
             <RupiahInput value={amounts[t.id]} onChange={(v) => setAmounts({ ...amounts, [t.id]: v })} />
@@ -173,6 +176,7 @@ export default function Members({ role }) {
           </dl>
         )}
         {detail && !detail.sales.length && <p>Anggota ini belum pernah belanja.</p>}
+        {detail && <AllocationTypes onChanged={() => open(selected)} />}
         {detail?.sales.map((s) => (
           <SaleSplit key={s.id} sale={s} types={detail.types} onSaved={() => open(selected)} />
         ))}
