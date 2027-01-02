@@ -11,7 +11,6 @@ export default function Logout({ step, onCancel, onConfirm }) {
           <span className="logout-icon">
             <LogoutIcon />
           </span>
-          <p>Isian yang belum disimpan akan hilang.</p>
           <div className="logout-actions">
             <button type="button" className="ghost" onClick={onCancel} autoFocus>
               Batal

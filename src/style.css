@@ -2063,3 +2063,17 @@ select:focus-visible {
   border-color: #c0392b;
   color: #fff;
 }
+
+/* Konfirmasi keluar tanpa lingkaran */
+.logout-confirm .logout-icon {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  padding: 0.25rem 0 0.5rem;
+}
+.logout-confirm .logout-icon svg {
+  width: 56px;
+  height: 56px;
+  stroke-width: 1.5;
+}
