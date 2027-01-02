@@ -6,6 +6,7 @@ const COLS = [
   ['omzet', 'Penjualan'],
   ['hpp', 'HPP'],
   ['profit', 'Keuntungan'],
+  ['margin', 'Sisa margin'],
 ]
 
 export default function Report() {
@@ -75,8 +76,8 @@ export default function Report() {
                   <td>{rupiah(a.amount)}</td>
                 </tr>
               ))}
-              <tr>
-                <td>Margin</td>
+              <tr className="sum">
+                <td>Sisa margin (dari pembagian anggota)</td>
                 <td>{rupiah(data.summary.margin)}</td>
               </tr>
               {data.summary.pending !== 0 && (

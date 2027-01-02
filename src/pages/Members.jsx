@@ -13,6 +13,10 @@ function SaleSplit({ sale, types, onSaved }) {
   const profit = sale.total - sale.total_cost
   const debt = sale.total - sale.paid
   const unpaid = debt > 0
+  // Sisa hanya ditampilkan selagi mengisi; setelah disimpan dilihat di Laporan
+  const saved =
+    sale.allocations.length > 0 &&
+    sale.allocations.every((a) => Number(a.amount) === Number(amounts[a.allocation_type_id] || 0))
   const rest = profit - types.reduce((s, t) => s + Number(amounts[t.id] || 0), 0)
 
   async function submit(e) {
@@ -85,9 +89,13 @@ function SaleSplit({ sale, types, onSaved }) {
         </p>
       )}
       <footer>
-        <span className={rest < 0 ? 'error' : undefined}>
-          Margin: <strong>{rupiah(rest)}</strong>
-        </span>
+        {saved ? (
+          <span>Sisa margin tercatat di menu Laporan.</span>
+        ) : (
+          <span className={rest < 0 ? 'error' : undefined}>
+            Belum dialokasikan: <strong>{rupiah(rest)}</strong>
+          </span>
+        )}
         <button disabled={rest < 0}>Simpan pembagian</button>
       </footer>
         </>
