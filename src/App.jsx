@@ -17,6 +17,8 @@ import Stock from './pages/Stock.jsx'
 import Products from './pages/Products.jsx'
 import Suppliers from './pages/Suppliers.jsx'
 import StockIns from './pages/StockIns.jsx'
+import GoodsReceipts from './pages/GoodsReceipts.jsx'
+import WarehouseStock from './pages/WarehouseStock.jsx'
 import History from './pages/History.jsx'
 import Branches from './pages/Branches.jsx'
 import Managers from './pages/Managers.jsx'
@@ -32,17 +34,17 @@ const MENU = {
     'Penjualan',
     'Laporan',
     'Pengaturan struk',
-    'Data User',
+    'Pengguna',
   ],
   kasir: ['Penjualan', 'Stok produk'],
-  kepala_gudang: ['Stok produk', 'Produk masuk', 'Stok opname'],
+  kepala_gudang: ['Stok produk', 'Terima barang', 'Stok opname'],
 }
 
 // Halaman yang sudah dibuat, per role. Menu tanpa halaman menampilkan keterangan "belum dibuat".
 const PAGES = {
   manager: {
     Dashboard,
-    'Data User': Users,
+    Pengguna: Users,
     Supplier: Suppliers,
     'Produk masuk': StockIns,
     'Data produk': Products,
@@ -63,6 +65,7 @@ for (const role of ['manager', 'kasir']) {
   PAGES[role]['Riwayat hari ini'] = History
 }
 
+PAGES.kepala_gudang = { 'Stok produk': WarehouseStock, 'Terima barang': GoodsReceipts }
 MENU.super_admin = ['Koperasi & Cabang', 'Akun Manager']
 PAGES.super_admin = { 'Koperasi & Cabang': Branches, 'Akun Manager': Managers }
 

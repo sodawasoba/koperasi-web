@@ -1,6 +1,7 @@
 import EmptyState from '../components/EmptyState.jsx'
 import { UNITS, CONVERSIONS } from '../lib/units.js'
 import { useEffect, useState } from 'react'
+import PendingReceipts from '../components/PendingReceipts.jsx'
 import { api } from '../lib/api.js'
 import SearchSelect from '../components/SearchSelect.jsx'
 import { rupiah, RupiahInput } from '../components/Rupiah.jsx'
@@ -46,6 +47,7 @@ const newEntry = () => ({
   qty: '',
   buy_price: '',
   new_sell_price: '',
+  invoice_no: '',
   big: false,
   big_name: 'ton',
   big_factor: '',
@@ -54,6 +56,7 @@ const newEntry = () => ({
 })
 
 export default function StockIns({ role }) {
+  const [pending, setPending] = useState([]) // kiriman gudang yang belum diberi harga
   const [data, setData] = useState({ suppliers: [], products: [], stock_ins: [] })
   const [entry, setEntry] = useState(newEntry)
   const [message, setMessage] = useState({})
@@ -89,6 +92,12 @@ export default function StockIns({ role }) {
   const useBig = !selected && entry.big
   const bigFactor = CONVERSIONS[`${entry.big_name}/${entry.unit}`] ?? entry.big_factor
   const bigUnit = { name: entry.big_name, factor: Number(bigFactor), sell_price: entry.big_price }
+  // Produk dan merk yang sama masih menunggu harga: berisiko tercatat dua kali
+  const doubles = pending.filter((r) => same(r.name, entry.name) && same(r.brand, entry.brand))
+  const doubleText = doubles
+    .map((r) => `${r.name} ${r.brand} ${Number(r.qty)} ${r.unit} dari ${r.supplier?.name} belum diberi harga.`)
+    .join('\n')
+
   const target =
     selected ??
     (entry.name.trim()
@@ -111,11 +120,18 @@ export default function StockIns({ role }) {
         </p>
       )}
 
+      <PendingReceipts onList={setPending} onSaved={load} />
+
       <h2>Catat produk masuk</h2>
       <form
         className="stock-form"
         onSubmit={(e) => {
           e.preventDefault()
+          if (
+            doubles.length &&
+            !window.confirm(`${doubleText}\n\nIsi harganya di daftar "Barang menunggu harga". Lanjutkan hanya jika ini kiriman yang BERBEDA.`)
+          )
+            return
           if (check?.warnings.length && !window.confirm(`${check.warnings.join('\n')}\n\nTetap simpan?`)) return
           const { big, big_name, big_factor, big_price, ...fields } = entry
           send(
@@ -135,6 +151,11 @@ export default function StockIns({ role }) {
         }}
       >
         <div className="stock-sections">
+          {doubles.length > 0 && (
+            <div className="debt-note" role="alert">
+              <strong>Awas input dobel:</strong> {doubleText} Isi harganya di daftar <em>Barang menunggu harga</em> di atas.
+            </div>
+          )}
           <section>
             <h3>Informasi pembelian</h3>
             <div className="fields">
@@ -148,6 +169,15 @@ export default function StockIns({ role }) {
           />
         </label>
         {input(entry, setEntry, 'date', 'Tanggal', { type: 'date' })}
+              <label>
+                No. nota supplier
+                <input
+                  maxLength="50"
+                  placeholder="Kosongkan jika tidak ada"
+                  value={entry.invoice_no}
+                  onChange={(e) => setEntry({ ...entry, invoice_no: e.target.value })}
+                />
+              </label>
             </div>
           </section>
           <section>
@@ -361,7 +391,8 @@ export default function StockIns({ role }) {
               {data.stock_ins.map((s) => (
                 <tr key={s.id}>
                   <td>{s.date.slice(0, 10)}</td>
-                  <td>{s.supplier.name}</td>
+                  <td>{s.supplier.name}
+                    {s.invoice_no && <small> · Nota {s.invoice_no}</small>}</td>
                   <td>
                     {s.product.name} {s.product.brand}
                   </td>

@@ -2187,3 +2187,15 @@ nav .side-toggle:hover {
     display: none; /* HP memakai tombol menu di bar atas */
   }
 }
+
+/* Penerimaan barang gudang */
+.pay-cell button.reject {
+  background: var(--surface);
+  border-color: #c0392b;
+  color: #c0392b;
+}
+.box .hint {
+  margin: 0.6rem 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}

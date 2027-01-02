@@ -1,6 +1,7 @@
 import EmptyState from '../components/EmptyState.jsx'
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api.js'
+import PendingReceipts from '../components/PendingReceipts.jsx'
 import Debts from '../components/Debts.jsx'
 import { rupiah } from '../components/Rupiah.jsx'
 
@@ -43,6 +44,7 @@ export default function Dashboard() {
         ))}
       </dl>
 
+      <PendingReceipts />
       <Debts />
 
       <section className="box">
