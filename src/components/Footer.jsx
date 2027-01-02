@@ -1,6 +1,6 @@
 import pkg from '../../package.json'
 
-const DEVELOPER = 'sodawa web development' // ganti dengan nama pembuat
+const DEVELOPER = 'sodawa.webappsolutions' // ganti dengan nama pembuat
 
 export default function Footer() {
   return (
