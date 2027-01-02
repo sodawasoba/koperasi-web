@@ -15,12 +15,13 @@ export default function Login({ onLogin }) {
   const [loading, setLoading] = useState(false)
   const [show, setShow] = useState(false)
   const [missing, setMissing] = useState({})
-  const [slide, setSlide] = useState(0)
+  const [[slide, prev], setPosisi] = useState([0, -1]) // gambar sekarang dan sebelumnya
+  const pindah = (n) => setPosisi(([s, p]) => (n === s ? [s, p] : [n, s]))
 
   // Jeda dihitung ulang setiap kali gambar berganti, termasuk saat titik diklik
   useEffect(() => {
     if (SLIDES.length < 2) return
-    const timer = setTimeout(() => setSlide((slide + 1) % SLIDES.length), JEDA)
+    const timer = setTimeout(() => pindah((slide + 1) % SLIDES.length), JEDA)
     return () => clearTimeout(timer)
   }, [slide])
 
@@ -52,7 +53,9 @@ export default function Login({ onLogin }) {
           <img
             key={src}
             src={src}
-            className={i === slide ? 'slide active' : 'slide'}
+            className={
+              i === slide ? (prev < 0 ? 'slide active' : 'slide active masuk') : i === prev ? 'slide prev' : 'slide'
+            }
             alt={i === slide ? 'Ruang Koperasi, bersama membangun kesejahteraan bersama' : ''}
           />
         ))}
@@ -64,7 +67,7 @@ export default function Login({ onLogin }) {
                 type="button"
                 aria-label={`Gambar ${i + 1}`}
                 aria-current={i === slide}
-                onClick={() => setSlide(i)}
+                onClick={() => pindah(i)}
               />
             ))}
           </div>
